@@ -6487,16 +6487,22 @@ ncx2inv
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 968
+# length: 1265
 statistics: x = ncx2inv (p, df, lambda)
 Inverse of the noncentral chi-squared cumulative distribution function
 (iCDF).
 
 For each element of p, compute the quantile (the inverse of the CDF) of
 the noncentral chi-squared distribution with df degrees of freedom and
-noncentrality parameter mu. The size of x is the common size of
-p, df, and mu. A scalar input functions as a constant
-matrix of the same size as the other inputs.
+noncentrality parameter lambda. The size of x is the common size
+of p, df, and lambda. A scalar input functions as a
+constant matrix of the same size as the other inputs.
+
+Zero degrees of freedom are accepted, as in ncx2cdf: the distribution
+then holds the mass exp (-lambda / 2) at zero, which is the
+quantile of every p up to that mass. With lambda zero as well
+all the mass is at zero, so every p in [0, 1] gives 0, where MATLAB
+gives NaN for p of 0 and 1.
 
 ncx2inv uses Newton's method to converge to the solution.
 
@@ -6580,7 +6586,7 @@ ncx2rnd
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1051
+# length: 1242
 statistics: r = ncx2rnd (df, lambda)
 statistics: r = ncx2rnd (df, lambda, rows, cols, ...)
 statistics: r = ncx2rnd (df, lambda, [sz])
@@ -6591,6 +6597,9 @@ numbers chosen from the noncentral chi-squared distribution with df
 degrees of freedom and noncentrality parameter lambda. The size of
 r is the common size of df and lambda. A scalar input
 functions as a constant matrix of the same size as the other input.
+Zero degrees of freedom or a zero noncentrality are accepted, so that
+lambda zero draws from the central chi-squared distribution and both
+zero draw 0; a negative or NaN parameter gives NaN.
 
 When called with a single size argument, ncx2rnd returns a square
 matrix with the dimension specified. When called with more than one scalar

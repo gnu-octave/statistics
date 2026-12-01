@@ -23,9 +23,15 @@
 ##
 ## For each element of @var{p}, compute the quantile (the inverse of the CDF) of
 ## the noncentral chi-squared distribution with @var{df} degrees of freedom and
-## noncentrality parameter @var{mu}.  The size of @var{x} is the common size of
-## @var{p}, @var{df}, and @var{mu}.  A scalar input functions as a constant
-## matrix of the same size as the other inputs.
+## noncentrality parameter @var{lambda}.  The size of @var{x} is the common size
+## of @var{p}, @var{df}, and @var{lambda}.  A scalar input functions as a
+## constant matrix of the same size as the other inputs.
+##
+## Zero degrees of freedom are accepted, as in @code{ncx2cdf}: the distribution
+## then holds the mass @code{exp (-@var{lambda} / 2)} at zero, which is the
+## quantile of every @var{p} up to that mass.  With @var{lambda} zero as well
+## all the mass is at zero, so every @var{p} in [0, 1] gives 0, where MATLAB
+## gives @qcode{NaN} for @var{p} of 0 and 1.
 ##
 ## @code{ncx2inv} uses Newton's method to converge to the solution.
 ##
@@ -77,6 +83,8 @@ function x = ncx2inv (p, df, lambda)
   d0 = lambda == 0;
   if (any (d0(:)))
     x(d0) = chi2inv (p(d0), df(d0));
+    ## With DF == 0 too, all the mass is at zero
+    x(d0 & df == 0 & p >= 0 & p <= 1) = 0;
     ## If lambda == 0 for all entries, then return
     if (all (d0(:)))
       return;
@@ -93,7 +101,7 @@ function x = ncx2inv (p, df, lambda)
     x(df0) = 0;
   endif
 
-  valid = ! df0 & df > 0 & lambda > 0;
+  valid = ! df0 & df >= 0 & lambda > 0;
 
   ## Force x = 0 for p == 0 and x = Inf for p == 1
   x(p == 0 & valid) = 0;
@@ -205,6 +213,11 @@ endfunction
 %! assert_equal (ncx2inv (0.05, 5, [1, 2, 3, 4, -1, 6]), x, 1e-4);
 %!test
 %! assert_equal (ncx2inv (0.996, 5, 8), 35.51298862765576, 3e-13);
+%!test
+%! x = [0, 0, 0.0001, 0.7934, 5.8126, 18.5376, Inf];
+%! assert_equal (ncx2inv ([0, 0.1, 0.3679, 0.5, 0.9, 0.999, 1], 0, 2), x, 1e-4);
+%!assert_equal (ncx2inv ([0, 0.1, 0.5, 0.9, 1], 0, 0), [0, 0, 0, 0, 0])
+%!assert_equal (ncx2inv ([-0.1, 1.1], 0, 0), [NaN, NaN])
 
 ## Test input validation
 %!error<ncx2inv: function called with too few input arguments.> ncx2inv ()

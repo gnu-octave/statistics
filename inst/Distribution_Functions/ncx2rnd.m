@@ -27,6 +27,9 @@
 ## degrees of freedom and noncentrality parameter @var{lambda}.  The size of
 ## @var{r} is the common size of @var{df} and @var{lambda}.  A scalar input
 ## functions as a constant matrix of the same size as the other input.
+## Zero degrees of freedom or a zero noncentrality are accepted, so that
+## @var{lambda} zero draws from the central chi-squared distribution and both
+## zero draw 0; a negative or @qcode{NaN} parameter gives @qcode{NaN}.
 ##
 ## When called with a single size argument, @code{ncx2rnd} returns a square
 ## matrix with the dimension specified.  When called with more than one scalar
@@ -101,9 +104,6 @@ function r = ncx2rnd (df, lambda, varargin)
   endif
 
   ## Return NaNs for out of range values of DF and LAMBDA
-  df(df <= 0) = NaN;
-  lambda(lambda <= 0) = NaN;
-
   ## Force DF and LAMBDA into the same size as SZ (if necessary)
   if (isscalar (df))
     df = repmat (df, sz);
@@ -112,10 +112,17 @@ function r = ncx2rnd (df, lambda, varargin)
     lambda = repmat (lambda, sz);
   endif
 
+  ## Zero degrees of freedom or noncentrality are valid; a negative or NaN
+  ## parameter gives NaN
+  is_nan = ! (df >= 0 & lambda >= 0);
+  df(is_nan) = 0;
+  lambda(is_nan) = 0;
+
   ## Generate random sample from noncentral chi-squared distribution
   r = randp (lambda ./ 2);
   r(r > 0) = 2 * randg (r(r > 0));
   r(df > 0) += 2 * randg (df(df > 0) / 2);
+  r(is_nan) = NaN;
 
   ## Cast to appropriate class
   r = cast (r, cls);
@@ -147,6 +154,13 @@ endfunction
 %!assert_equal (class (ncx2rnd (1, single ([1, 1]))), "single")
 %!assert_equal (class (ncx2rnd (single (1), 1)), "single")
 %!assert_equal (class (ncx2rnd (single ([1, 1]), 1)), "single")
+
+## Test zero and invalid parameters
+%!assert_equal (ncx2rnd (0, 0, 1, 3), [0, 0, 0])
+%!assert_equal (all (ncx2rnd (3, 0, 1, 50) > 0), true)
+%!assert_equal (ncx2rnd (-1, 2, 1, 2), [NaN, NaN])
+%!assert_equal (ncx2rnd (NaN, 2, 1, 2), [NaN, NaN])
+%!assert_equal (ncx2rnd (3, -1, 1, 2), [NaN, NaN])
 
 ## Test input validation
 %!error<ncx2rnd: function called with too few input arguments.> ncx2rnd ()
