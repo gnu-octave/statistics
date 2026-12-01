@@ -25,7 +25,9 @@
 ## (CDF) of the noncentral chi-squared distribution with @var{df} degrees of
 ## freedom and noncentrality parameter @var{lambda}.  The size of @var{p} is the
 ## common size of @var{x}, @var{df}, and @var{lambda}.  A scalar input functions
-## as a constant matrix of the same size as the other inputs.
+## as a constant matrix of the same size as the other inputs.  Zero degrees of
+## freedom are accepted: the distribution then holds the mass
+## @code{exp (-@var{lambda} / 2)} at zero, all of it when @var{lambda} is zero.
 ##
 ## @code{@var{p} = ncx2cdf (@var{x}, @var{df}, @var{lambda}, "upper")} computes
 ## the upper tail probability of the noncentral chi-squared distribution with
@@ -110,8 +112,12 @@ function p = ncx2cdf (x, df, lambda, uflag)
     p(k) = exp (-lambda(k) / 2);
   endif
 
+  ## Central with DF == 0: all the mass is at zero, which 'chi2cdf' refuses
+  k = df == 0 & x > 0 & lambda == 0 & isfinite (x) & ! is_nan;
+  p(k) = ! uflag;
+
   ## Central chi2cdf
-  k = df >= 0 & x > 0 & lambda == 0 & isfinite (x) & ! is_nan;
+  k = df > 0 & x > 0 & lambda == 0 & isfinite (x) & ! is_nan;
   if (uflag)
     p(k) = chi2cdf (x(k), df(k), 'upper');
   else
@@ -289,6 +295,10 @@ endfunction
 %!test
 %! p = ncx2cdf ([3, 6], 3, 2, 'upper');
 %! assert_equal (p, [0.6423318186400054, 0.3152299878943012], 1e-14);
+%!assert_equal (ncx2cdf ([0, 0.5, 1, 5], 0, 0), [1, 1, 1, 1])
+%!assert_equal (ncx2cdf ([0, 0.5, 1, 5], 0, 0, 'upper'), [0, 0, 0, 0])
+%!assert_equal (ncx2cdf ([0, 0.5, 1, 5], 0, 2), ...
+%!              [0.3679, 0.4543, 0.5301, 0.8687], 1e-4)
 
 ## Test input validation
 %!error<ncx2cdf: function called with too few input arguments.> ncx2cdf ()

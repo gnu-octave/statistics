@@ -1046,7 +1046,7 @@ chi2cdf
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1116
+# length: 1292
 statistics: p = chi2cdf (x, df)
 statistics: p = chi2cdf (x, df, 'upper')
 Chi-squared cumulative distribution function (CDF).
@@ -1058,6 +1058,9 @@ a gamma density function with parameters df/2 and 2.
 
 The size of p is the common size of x and df. A scalar
 input functions as a constant matrix of the same size as the other input.
+df must be positive; zero or negative degrees of freedom give
+NaN. MATLAB documents df as positive too, yet its
+chi2cdf treats zero degrees of freedom as all the mass at zero.
 
 p = chi2cdf (x, df, "upper") computes the upper tail
 probability of the chi-squared distribution with df degrees of freedom,
@@ -2150,7 +2153,7 @@ gamcdf
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 2101
+# length: 2253
 statistics: p = gamcdf (x, a)
 statistics: p = gamcdf (x, a, b)
 statistics: p = gamcdf (..., 'upper')
@@ -2164,7 +2167,9 @@ For each element of x, compute the cumulative distribution function
 parameter b. When called with only one parameter, then b
 defaults to 1. The size of p is the common size of x, a,
 and b. A scalar input functions as a constant matrix of the same
-size as the other inputs.
+size as the other inputs. a must be positive; a zero or negative
+shape gives NaN. MATLAB documents a as positive too, yet its
+gamcdf treats a zero shape as all the mass at zero.
 
 When called with three output arguments, i.e. [p, plo,
 pup], gamcdf computes the confidence bounds for p when
@@ -6430,7 +6435,7 @@ ncx2cdf
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1123
+# length: 1256
 statistics: p = ncx2cdf (x, df, lambda)
 statistics: p = ncx2cdf (x, df, lambda, 'upper')
 Noncentral chi-squared cumulative distribution function (CDF).
@@ -6439,7 +6444,9 @@ For each element of x, compute the cumulative distribution function
 (CDF) of the noncentral chi-squared distribution with df degrees of
 freedom and noncentrality parameter lambda. The size of p is the
 common size of x, df, and lambda. A scalar input functions
-as a constant matrix of the same size as the other inputs.
+as a constant matrix of the same size as the other inputs. Zero degrees of
+freedom are accepted: the distribution then holds the mass
+exp (-lambda / 2) at zero, all of it when lambda is zero.
 
 p = ncx2cdf (x, df, lambda, "upper") computes
 the upper tail probability of the noncentral chi-squared distribution with

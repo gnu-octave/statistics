@@ -30,6 +30,9 @@
 ##
 ## The size of @var{p} is the common size of @var{x} and @var{df}. A scalar
 ## input functions as a constant matrix of the same size as the other input.
+## @var{df} must be positive; zero or negative degrees of freedom give
+## @qcode{NaN}.  MATLAB documents @var{df} as positive too, yet its
+## @code{chi2cdf} treats zero degrees of freedom as all the mass at zero.
 ##
 ## @code{@var{p} = chi2cdf (@var{x}, @var{df}, "upper")} computes the upper tail
 ## probability of the chi-squared distribution with @var{df} degrees of freedom,
@@ -108,10 +111,10 @@ endfunction
 %!shared x, p, u
 %! x = [-1, 0, 0.5, 1, 2];
 %! p = [0, (1 - exp (-x(2:end) / 2))];
-%! u = [1, 0, NaN, 0.606530659712633, 0.367879441171442];
+%! u = [1, NaN, NaN, 0.606530659712633, 0.367879441171442];
 %!assert_equal (chi2cdf (x, 2 * ones (1,5)), p, eps)
 %!assert_equal (chi2cdf (x, 2), p, eps)
-%!assert_equal (chi2cdf (x, 2 * [1, 0, NaN, 1, 1]), [0, 1, NaN, p(4:5)], eps)
+%!assert_equal (chi2cdf (x, 2 * [1, 0, NaN, 1, 1]), [0, NaN, NaN, p(4:5)], eps)
 %!assert_equal (chi2cdf (x, 2 * [1, 0, NaN, 1, 1], 'upper'), u, 3 * eps)
 %!assert_equal (chi2cdf ([x(1:2), NaN, x(4:5)], 2), [p(1:2), NaN, p(4:5)], eps)
 

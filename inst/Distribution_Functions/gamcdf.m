@@ -32,7 +32,9 @@
 ## parameter @var{b}.  When called with only one parameter, then @var{b}
 ## defaults to 1.  The size of @var{p} is the common size of @var{x}, @var{a},
 ## and @var{b}.  A scalar input functions as a constant matrix of the same
-## size as the other inputs.
+## size as the other inputs.  @var{a} must be positive; a zero or negative
+## shape gives @qcode{NaN}.  MATLAB documents @var{a} as positive too, yet its
+## @code{gamcdf} treats a zero shape as all the mass at zero.
 ##
 ## When called with three output arguments, i.e. @qcode{[@var{p}, @var{plo},
 ## @var{pup}]}, @code{gamcdf} computes the confidence bounds for @var{p} when
@@ -135,7 +137,7 @@ function [varargout] = gamcdf (x, varargin)
   endif
 
   ## Prepare parameters so that gammainc returns NaN for out of range parameters
-  a(a < 0) = NaN;
+  a(a <= 0) = NaN;
   b(b < 0) = NaN;
 
   ## Prepare data so that gammainc returns 0 for negative X
@@ -313,12 +315,12 @@ endfunction
 %!shared x, y, u
 %! x = [-1, 0, 0.5, 1, 2, Inf];
 %! y = [0, gammainc(x(2:end), 1)];
-%! u = [0, NaN, NaN, 1, 0.1353352832366127, 0];
+%! u = [NaN, NaN, NaN, 1, 0.1353352832366127, 0];
 %!assert_equal (gamcdf (x, ones (1,6), ones (1,6)), y, eps)
 %!assert_equal (gamcdf (x, ones (1,6), ones (1,6), []), y, eps)
 %!assert_equal (gamcdf (x, 1, ones (1,6)), y, eps)
 %!assert_equal (gamcdf (x, ones (1,6), 1), y, eps)
-%!assert_equal (gamcdf (x, [0, -Inf, NaN, Inf, 1, 1], 1), [1, NaN, NaN, 0, y(5:6)], eps)
+%!assert_equal (gamcdf (x, [0, -Inf, NaN, Inf, 1, 1], 1), [NaN, NaN, NaN, 0, y(5:6)], eps)
 %!assert_equal (gamcdf (x, [0, -Inf, NaN, Inf, 1, 1], 1, 'upper'), u, eps)
 %!assert_equal (gamcdf (x, 1, [0, -Inf, NaN, Inf, 1, 1]), [NaN, NaN, NaN, 0, y(5:6)], eps)
 %!assert_equal (gamcdf ([x(1:2), NaN, x(4:6)], 1, 1), [y(1:2), NaN, y(4:6)], eps)
