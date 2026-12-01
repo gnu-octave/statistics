@@ -129,7 +129,8 @@
 ## each mutual information on the observations known for both variables, or
 ## @qcode{true} to use every observation, the missing values of a categorical
 ## predictor forming one more category and those of a continuous predictor
-## one more strip, which is never divided.
+## one more strip, which is never divided but whose cells are split along the
+## other variable as the cells of a category are.
 ##
 ## @item @qcode{'Verbose'} @tab A nonnegative integer.  The default, 0, prints
 ## nothing; 1 or more prints the time taken by the mutual information and by
@@ -331,314 +332,12 @@ function [idx, scores] = fscmrmr (X, Y, varargin)
     [~, ~, X(known,j)] = unique (X(known,j));
   endfor
 
-  ## Relevance of every predictor
   tAll = tic ();
-  tMI = 0;
-  rel = zeros (1, p);
-  for j = 1:p
-    t = tic ();
-    rel(j) = pairInfo (X(:,j), iscat(j), gY, true, gY, w, Prior, UseMissing);
-    tMI += toc (t);
-  endfor
-
-  ## Ranking in the six steps; the redundancy of a predictor left is the sum
-  ## of its mutual information with those ranked, divided by their number
-  scores = zeros (1, p);
-  idx = zeros (1, 0);
-  left = 1:p;
-  redSum = zeros (1, p);
-  if (any (rel > 0))
-    [~, j] = max (rel);
-    scores(j) = rel(j);
-    idx(end+1) = j;
-    left(left == j) = [];
-  endif
-  while (any (rel(left) > 0))
-    ## Mutual information of each relevant predictor left with the last
-    ## predictor ranked
-    jl = idx(end);
-    for j = left(rel(left) > 0)
-      t = tic ();
-      redSum(j) += pairInfo (X(:,j), iscat(j), X(:,jl), iscat(jl), gY, ...
-                             w, Prior, UseMissing);
-      tMI += toc (t);
-    endfor
-    cand = left(rel(left) > 0);
-    red = redSum(cand) / numel (idx);
-    free = red == 0;
-    if (any (free))
-      cand = cand(free);
-      [~, k] = max (rel(cand));
-      scores(cand(k)) = rel(cand(k));
-    else
-      miq = rel(cand) ./ red;
-      [~, k] = max (miq);
-      scores(cand(k)) = miq(k);
-    endif
-    idx(end+1) = cand(k);
-    left(left == cand(k)) = [];
-  endwhile
-  idx = [idx, left];
-
+  [idx, scores, tMI] = mrmrRank (X, iscat, gY, true, gY, w, Prior, UseMissing);
   if (Verbose >= 1)
     printf ("fscmrmr: mutual information computed in %g seconds.\n", tMI);
     printf ("fscmrmr: predictors ranked in %g seconds.\n", toc (tAll) - tMI);
   endif
-
-endfunction
-
-## Mutual information of two variables, each categorical (codes 1, 2, ...)
-## or continuous, NaN where missing, on the observations of class gY with
-## weights w, each class carrying its prior when one is given
-function I = pairInfo (a, acat, b, bcat, gY, w, Prior, UseMissing)
-
-  ## Observations used and their weights, summing to their number
-  if (UseMissing)
-    use = true (rows (a), 1);
-  else
-    use = ! (isnan (a) | isnan (b));
-  endif
-  a = a(use);
-  b = b(use);
-  wt = w(use);
-  gt = gY(use);
-  if (! isempty (Prior))
-    for k = 1:numel (Prior)
-      m = gt == k;
-      if (any (m) && sum (wt(m)) > 0)
-        wt(m) = Prior(k) * wt(m) / sum (wt(m));
-      endif
-    endfor
-  endif
-  if (! (sum (wt) > 0))
-    I = 0;
-    return;
-  endif
-  wt = wt / sum (wt) * numel (wt);
-
-  ## The missing values of a categorical variable are one more category
-  if (acat)
-    a(isnan (a)) = max ([0; a]) + 1;
-  endif
-  if (bcat)
-    b(isnan (b)) = max ([0; b]) + 1;
-  endif
-
-  if (acat && bcat)
-    I = plainInfo (a, b, wt);
-  elseif (bcat)
-    I = stripInfo (a, b, wt);
-  elseif (acat)
-    I = stripInfo (b, a, wt);
-  else
-    I = cellInfo (a, b, wt);
-  endif
-
-  ## What rounding leaves of an exact zero is zero
-  if (I < 1e-12)
-    I = 0;
-  endif
-
-endfunction
-
-## The plain estimate from the table of weighted counts
-function I = plainInfo (a, b, wt)
-
-  P = accumarray ([a, b], wt);
-  P /= sum (P(:));
-  Q = sum (P, 2) * sum (P, 1);
-  k = P > 0;
-  I = sum (P(k) .* log (P(k) ./ Q(k)));
-
-endfunction
-
-## A continuous variable x against a categorical one g: the categories are
-## the strips of g, and the cells along each are tested and split on their
-## own; the missing values of x are one more strip, never divided
-function I = stripInfo (x, g, wt)
-
-  W = sum (wt);
-  L = max (g);
-  pg = accumarray (g, wt, [L, 1]) / W;
-  I = 0;
-
-  ## The strip of missing values
-  miss = isnan (x);
-  if (any (miss))
-    pm = sum (wt(miss)) / W;
-    Pm = accumarray (g(miss), wt(miss), [L, 1]) / W;
-    k = Pm > 0;
-    I += sum (Pm(k) .* log (Pm(k) ./ (pm * pg(k))));
-  endif
-
-  ## The known values in order, their cumulative weights, and the positions
-  ## before which a cut may fall, where the value changes
-  [xs, o] = sort (x(! miss));
-  gs = g(! miss)(o);
-  ws = wt(! miss)(o);
-  nk = numel (xs);
-  if (nk == 0)
-    return;
-  endif
-  cw = [0; cumsum(ws)];
-  okcut = [true; diff(xs) > 0; true];
-  thr = chi2inv (0.97, [1, 3]);
-
-  for lev = 1:L
-    if (pg(lev) == 0)
-      continue;
-    endif
-    stack = [1, nk];
-    while (! isempty (stack))
-      lo = stack(end,1);
-      hi = stack(end,2);
-      stack(end,:) = [];
-      sw = cw(hi+1) - cw(lo);
-      inLev = find (gs(lo:hi) == lev) + lo - 1;
-      m = sum (ws(inLev));
-      if (m == 0)
-        continue;
-      endif
-
-      ## Tested on 2 and on 4 parts at the quantiles of the strip
-      split = false;
-      for s = [2, 4]
-        e = stripCuts (lo, hi, s, cw, ws, okcut);
-        if (numel (unique (e)) < 3)
-          continue;
-        endif
-        N = zeros (s, 1);
-        for i = 1:s
-          N(i) = sum (ws(inLev(inLev >= e(i) & inLev < e(i+1))));
-        endfor
-        E = m * (cw(e(2:end)) - cw(e(1:end-1))) / sw;
-        k = E > 0;
-        if (sum ((N(k) - E(k)) .^ 2 ./ E(k)) > thr(s / 2))
-          split = true;
-          break;
-        endif
-      endfor
-
-      e = stripCuts (lo, hi, 2, cw, ws, okcut);
-      if (split && e(2) > lo && e(2) <= hi)
-        stack = [stack; lo, e(2)-1; e(2), hi];
-      else
-        I += (m / W) * log (m / (sw * pg(lev)));
-      endif
-    endwhile
-  endfor
-
-endfunction
-
-## Two continuous variables: the rectangular cells of their ranks, each
-## tested on 2 by 2 and 4 by 4 parts at the quantiles of the strips it spans
-## and split 2 by 2 while dependent; the missing values of either are one
-## more strip, never divided
-function I = cellInfo (a, b, wt)
-
-  W = sum (wt);
-  I = 0;
-  ka = ! isnan (a);
-  kb = ! isnan (b);
-
-  ## The cells along the strips of missing values
-  pa = [sum(wt(ka)), sum(wt(! ka))] / W;
-  pb = [sum(wt(kb)), sum(wt(! kb))] / W;
-  for c = [1, 2, 2; 2, 1, 2]
-    P = sum (wt((ka != (c(1) == 2)) & (kb != (c(2) == 2)))) / W;
-    if (P > 0)
-      I += P * log (P / (pa(c(1)) * pb(c(2))));
-    endif
-  endfor
-
-  ## Positions of the known values in order along each variable, the strips
-  ## taking in every observation known for that variable
-  [as, oa] = sort (a(ka));
-  wa = wt(ka)(oa);
-  ra = zeros (rows (a), 1);
-  ra(find (ka)(oa)) = 1:numel (oa);
-  [bs, ob] = sort (b(kb));
-  wb = wt(kb)(ob);
-  rb = zeros (rows (b), 1);
-  rb(find (kb)(ob)) = 1:numel (ob);
-  cwa = [0; cumsum(wa)];
-  cwb = [0; cumsum(wb)];
-  oka = [true; diff(as) > 0; true];
-  okb = [true; diff(bs) > 0; true];
-  thr = chi2inv (0.97, [3, 15]);
-
-  both = find (ka & kb);
-  if (isempty (both))
-    return;
-  endif
-  ## A stack of cells, each its position ranges and its observations
-  stack = {[1, numel(oa), 1, numel(ob)], both};
-  while (! isempty (stack))
-    c = stack{end,1};
-    in = stack{end,2};
-    stack(end,:) = [];
-    m = sum (wt(in));
-    if (m == 0)
-      continue;
-    endif
-    swa = cwa(c(2)+1) - cwa(c(1));
-    swb = cwb(c(4)+1) - cwb(c(3));
-
-    split = false;
-    for s = [2, 4]
-      ea = stripCuts (c(1), c(2), s, cwa, wa, oka);
-      eb = stripCuts (c(3), c(4), s, cwb, wb, okb);
-      if (numel (unique (ea)) < 3 || numel (unique (eb)) < 3)
-        continue;
-      endif
-      ia = sum (ra(in) >= ea(2:end-1), 2) + 1;
-      ib = sum (rb(in) >= eb(2:end-1), 2) + 1;
-      N = accumarray ([ia, ib], wt(in), [s, s]);
-      fa = (cwa(ea(2:end)) - cwa(ea(1:end-1))) / swa;
-      fb = (cwb(eb(2:end)) - cwb(eb(1:end-1))) / swb;
-      E = m * fa * fb';
-      k = E > 0;
-      if (sum ((N(k) - E(k)) .^ 2 ./ E(k)) > thr(s / 2))
-        split = true;
-        break;
-      endif
-    endfor
-
-    ea = unique (stripCuts (c(1), c(2), 2, cwa, wa, oka));
-    eb = unique (stripCuts (c(3), c(4), 2, cwb, wb, okb));
-    if (split && (numel (ea) > 2 || numel (eb) > 2))
-      for i = 1:numel (ea) - 1
-        for j = 1:numel (eb) - 1
-          sub = in(ra(in) >= ea(i) & ra(in) < ea(i+1)
-                   & rb(in) >= eb(j) & rb(in) < eb(j+1));
-          stack(end+1,:) = {[ea(i), ea(i+1)-1, eb(j), eb(j+1)-1], sub};
-        endfor
-      endfor
-    else
-      I += (m / W) * log (m * W / (swa * swb));
-    endif
-  endwhile
-
-endfunction
-
-## The s + 1 edges dividing positions lo to hi into s parts of equal weight,
-## part i holding positions e(i) to e(i+1) - 1: a position falls below a
-## quantile when the middle of its weight does, and an edge where the value
-## does not change moves to the nearest one where it does
-function e = stripCuts (lo, hi, s, cw, ws, okcut)
-
-  e = [lo, zeros(1, s - 1), hi + 1];
-  mid = cw(lo:hi) + ws(lo:hi) / 2 - cw(lo);
-  sw = cw(hi+1) - cw(lo);
-  for j = 1:s-1
-    e(j+1) = lo + sum (mid <= j * sw / s);
-    if (! okcut(e(j+1)))
-      cand = find (okcut(lo:hi+1)) + lo - 1;
-      [~, i] = min (abs (cand - e(j+1)));
-      e(j+1) = cand(i);
-    endif
-  endfor
-  e = sort (e);
 
 endfunction
 
@@ -758,6 +457,17 @@ endfunction
 %! [idx, s] = fscmrmr ([x, 2 * x], [ones(8, 1); 2 * ones(8, 1)]);
 %! assert_equal (idx, [1, 2]);
 %! assert_equal (s, [log(2), 1], 1e-15);
+%!test  # the strip of missing values is split along the other variable
+%! x = (1:16)';
+%! xn = x;
+%! xn(9:16) = NaN;
+%! yc = [ones(8, 1); 2 * ones(8, 1)];
+%! [idx, s] = fscmrmr ([x, xn], yc, 'UseMissing', true);
+%! assert_equal (idx, [1, 2]);
+%! assert_equal (s, [log(2), 2], 1e-15);
+%! [idx, s] = fscmrmr ([x, xn], yc);
+%! assert_equal (idx, [1, 2]);
+%! assert_equal (s, [log(2), 0]);
 %!test  # a continuous and a categorical predictor, as a predictor and class
 %! x = (1:16)';
 %! [idx, s] = fscmrmr ([x, A], y, 'CategoricalPredictors', 2);
