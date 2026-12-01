@@ -678,7 +678,9 @@ classdef GeneralizedLinearModel < PredictiveModel
       if (! isempty (this.Deviance))
         fprintf ("Deviance: %g\n", this.Deviance);
       endif
-      if (! isempty (this.NumCoefficients) && this.NumCoefficients > 1)
+      ## Without an intercept the constant model is not nested in this one
+      if (! isempty (this.NumCoefficients) && this.NumCoefficients > 1
+          && this.Formula.HasIntercept)
         df1  = this.NumCoefficients - 1;
         drop = this.nulldev_ - this.Deviance;
         if (this.DispersionEstimated)
@@ -2589,6 +2591,11 @@ endfunction
 %! assert_equal (isempty (strfind (s, "logit(y) ~ 1 + x1 + x2 + x3")), false);
 %! s = evalc ("disp (fitglm (X, yn))");
 %! assert_equal (isempty (strfind (s, "y ~ 1 + x1 + x2 + x3")), false);
+
+%!test  # disp tests a model against the constant one only with an intercept
+%! mdl = fitglm (X, yb, 'y ~ x1 + x2 - 1', 'Distribution', 'binomial');
+%! s = evalc ("disp (mdl)");
+%! assert_equal (isempty (strfind (s, "vs. constant model")), true);
 
 %!test  # a numeric link is named by its exponent and shown as a power
 %! mdl = fitglm (X, abs (yn) + 1, "Distribution", "inverse gaussian");
