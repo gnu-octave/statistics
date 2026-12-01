@@ -6188,7 +6188,7 @@ ncfrnd
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1246
+# length: 1299
 statistics: r = ncfrnd (df1, df2, lambda)
 statistics: r = ncfrnd (df1, df2, lambda, rows, cols, ...)
 statistics: r = ncfrnd (df1, df2, lambda, [sz])
@@ -6200,7 +6200,8 @@ with
 df1 and df2 degrees of freedom and noncentrality parameter
 lambda. The size of r is the common size of df1,
 df2, and lambda. A scalar input functions as a constant matrix
-of the same size as the other input.
+of the same size as the other input. A zero lambda draws from the
+central F-distribution.
 
 ncfrnd generates values using the definition of a noncentral F
 random variable, as the ratio of a noncentral chi-squared distribution and a

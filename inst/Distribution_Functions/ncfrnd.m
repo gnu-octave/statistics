@@ -28,7 +28,8 @@
 ## @var{df1} and @var{df2} degrees of freedom and noncentrality parameter
 ## @var{lambda}.  The size of @var{r} is the common size of @var{df1},
 ## @var{df2}, and @var{lambda}.  A scalar input functions as a constant matrix
-## of the same size as the other input.
+## of the same size as the other input.  A zero @var{lambda} draws from the
+## central F-distribution.
 ##
 ## @code{ncfrnd} generates values using the definition of a noncentral @math{F}
 ## random variable, as the ratio of a noncentral chi-squared distribution and a
@@ -108,7 +109,7 @@ function r = ncfrnd (df1, df2, lambda, varargin)
   ## Return NaNs for out of range values of DF1, DF2, and LAMBDA
   df1(df1 <= 0) = NaN;
   df2(df2 <= 0) = NaN;
-  lambda(lambda <= 0) = NaN;
+  lambda(lambda < 0) = NaN;
 
   ## Generate random sample from noncentral F distribution
   r = (ncx2rnd (df1, lambda, sz) ./ df1) ./ ...
@@ -146,6 +147,10 @@ endfunction
 %!assert_equal (class (ncfrnd (1, 1, single ([1, 1]))), "single")
 %!assert_equal (class (ncfrnd (single (1), 1, 1)), "single")
 %!assert_equal (class (ncfrnd (single ([1, 1]), 1, 1)), "single")
+
+## Test zero and negative noncentrality
+%!assert_equal (all (ncfrnd (3, 5, 0, 1, 50) > 0), true)
+%!assert_equal (ncfrnd (3, 5, -1, 1, 2), [NaN, NaN])
 
 ## Test input validation
 %!error<ncfrnd: function called with too few input arguments.> ncfrnd ()
