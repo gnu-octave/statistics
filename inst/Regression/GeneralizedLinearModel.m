@@ -1447,13 +1447,21 @@ classdef GeneralizedLinearModel < PredictiveModel
     ## @math{F}-distribution.  Each row is named by the formula of the model it
     ## describes.
     ##
-    ## A model of the intercept alone has no terms to test against the
-    ## intercept-only model, and is refused with an error.  MATLAB fails on it
+    ## The test needs the intercept-only model nested in the fitted one, with
+    ## at least one term more, so two models are refused with an error.  A model
+    ## without an intercept does not contain the intercept-only model; MATLAB
+    ## warns that the test is then not meaningful, and returns it all the same.
+    ## A model of the intercept alone has no terms to test; MATLAB fails on it
     ## too, naming both rows by the same formula.
     ##
     ## @end deftypefn
     function tbl = devianceTest (mdl)
-      if (mdl.NumCoefficients == 1 && mdl.Formula.HasIntercept)
+      if (! mdl.Formula.HasIntercept)
+        error (strcat ("GeneralizedLinearModel.devianceTest: the model has", ...
+                       " no intercept, so it does not contain the", ...
+                       " intercept-only model to test against."));
+      endif
+      if (mdl.NumCoefficients == 1)
         error (strcat ("GeneralizedLinearModel.devianceTest: the model has", ...
                        " no terms beyond the intercept to test."));
       endif
@@ -2446,6 +2454,10 @@ endfunction
 
 %!error<GeneralizedLinearModel.devianceTest: the model has no terms beyond the intercept to test.> ...
 %! devianceTest (fitglm ((1:10)', [0 1 0 1 1 0 1 1 0 1]', 'constant', ...
+%!                       'Distribution', 'binomial'))
+%!error<GeneralizedLinearModel.devianceTest: the model has no intercept, so it does not contain the intercept-only model to test against.> ...
+%! devianceTest (fitglm ([(1:10)', [3 1 4 1 5 9 2 6 5 3]'], ...
+%!                       [0 1 0 1 1 0 1 1 0 1]', 'y ~ x1 + x2 - 1', ...
 %!                       'Distribution', 'binomial'))
 
 %!test  # residuals gain the linear-predictor column, in MATLAB's order

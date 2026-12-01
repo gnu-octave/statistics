@@ -3991,7 +3991,7 @@ GeneralizedLinearModel.devianceTest
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 753
+# length: 978
 GeneralizedLinearModel: tbl = devianceTest (mdl)
 Likelihood-ratio (deviance) test of the fitted model against the
 intercept-only model. Returns a table with the deviance, degrees of
@@ -4003,8 +4003,11 @@ freedom over the dispersion, FStat, referred to the
 F-distribution. Each row is named by the formula of the model it
 describes.
 
-A model of the intercept alone has no terms to test against the
-intercept-only model, and is refused with an error. MATLAB fails on it
+The test needs the intercept-only model nested in the fitted one, with
+at least one term more, so two models are refused with an error. A model
+without an intercept does not contain the intercept-only model; MATLAB
+warns that the test is then not meaningful, and returns it all the same.
+A model of the intercept alone has no terms to test; MATLAB fails on it
 too, naming both rows by the same formula.
 
 
