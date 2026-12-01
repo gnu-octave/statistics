@@ -1447,8 +1447,16 @@ classdef GeneralizedLinearModel < PredictiveModel
     ## @math{F}-distribution.  Each row is named by the formula of the model it
     ## describes.
     ##
+    ## A model of the intercept alone has no terms to test against the
+    ## intercept-only model, and is refused with an error.  MATLAB fails on it
+    ## too, naming both rows by the same formula.
+    ##
     ## @end deftypefn
     function tbl = devianceTest (mdl)
+      if (mdl.NumCoefficients == 1 && mdl.Formula.HasIntercept)
+        error (strcat ("GeneralizedLinearModel.devianceTest: the model has", ...
+                       " no terms beyond the intercept to test."));
+      endif
       dev_full = mdl.Deviance;
       dev_null = mdl.nulldev_;
       df_diff  = mdl.NumCoefficients - 1;
@@ -2435,6 +2443,10 @@ endfunction
 
 %!error<GeneralizedLinearModel: Y must be a real vector.> ...
 %! fitglm ((1:4)', [1 1 1 1; 2 2 2 2]', "Distribution", "poisson")
+
+%!error<GeneralizedLinearModel.devianceTest: the model has no terms beyond the intercept to test.> ...
+%! devianceTest (fitglm ((1:10)', [0 1 0 1 1 0 1 1 0 1]', 'constant', ...
+%!                       'Distribution', 'binomial'))
 
 %!test  # residuals gain the linear-predictor column, in MATLAB's order
 %! mdl = fitglm (X, yp, "Distribution", "poisson");
