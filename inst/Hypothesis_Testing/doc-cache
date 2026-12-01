@@ -4889,7 +4889,7 @@ vartest
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1816
+# length: 2075
 statistics: h = vartest (x, v)
 statistics: h = vartest (x, v, name, value)
 statistics: [h, pval] = vartest (...)
@@ -4908,9 +4908,13 @@ rejected at the 5% level.
 x may also be a matrix or an N-D array. For matrices, vartest
 performs separate tests along each column of x, and returns a vector of
 results. For N-D arrays, vartest works along the first non-singleton
-dimension of x. v must be a scalar.
+dimension of x, and for a scalar x along the first dimension.
+v must be a scalar.
 
-vartest treats NaNs as missing values, and ignores them.
+vartest treats NaNs as missing values, and ignores them. A group
+with fewer than two valid values gives no estimate of the variance, so its
+h and pval are NaN whatever the tail. MATLAB returns NaN only
+for the right-tailed test, and a definite result for the other two.
 
 [h, pval] = vartest (...) returns the p-value. That
 is the probability of observing the given result, or one more extreme, by

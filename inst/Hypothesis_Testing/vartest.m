@@ -36,9 +36,13 @@
 ## @var{x} may also be a matrix or an N-D array.  For matrices, @code{vartest}
 ## performs separate tests along each column of @var{x}, and returns a vector of
 ## results.  For N-D arrays, @code{vartest} works along the first non-singleton
-## dimension of @var{x}.  @var{v} must be a scalar.
+## dimension of @var{x}, and for a scalar @var{x} along the first dimension.
+## @var{v} must be a scalar.
 ##
-## @code{vartest} treats NaNs as missing values, and ignores them.
+## @code{vartest} treats NaNs as missing values, and ignores them.  A group
+## with fewer than two valid values gives no estimate of the variance, so its
+## @var{h} and @var{pval} are NaN whatever the tail.  MATLAB returns NaN only
+## for the right-tailed test, and a definite result for the other two.
 ##
 ## @code{[@var{h}, @var{pval}] = vartest (@dots{})} returns the p-value.  That
 ## is the probability of observing the given result, or one more extreme, by
@@ -121,6 +125,9 @@ function [h, pval, ci, stats] = vartest (x, v, varargin)
   ## Figure out which dimension mean will work along
   if (isempty (dim))
     dim = find (size (x) != 1, 1);
+    if (isempty (dim))
+      dim = 1;
+    endif
   endif
   ## Replace all NaNs with zeros
   is_nan = isnan (x);
@@ -164,8 +171,6 @@ function [h, pval, ci, stats] = vartest (x, v, varargin)
     endif
   elseif (strcmpi (tail, 'right'))
     pval = gammainc (chisqstat / 2, df / 2, 'upper');
-    ## No variance can be estimated from fewer than two valid values
-    pval(df == 0) = NaN;
     if (nargout > 2)
       ci = cat (dim, sumsq ./ chi2inv (1 - alpha, df), Inf (size (pval)));
     endif
@@ -175,6 +180,8 @@ function [h, pval, ci, stats] = vartest (x, v, varargin)
       ci = cat (dim, zeros (size (pval)), sumsq ./ chi2inv (alpha, df));
     endif
   endif
+  ## No variance can be estimated from fewer than two valid values
+  pval(df == 0) = NaN;
   ## Determine the test outcome
   h = double (pval < alpha);
   h(isnan (pval)) = NaN;
@@ -251,3 +258,33 @@ endfunction
 %! assert_equal (pval, NaN);
 %! assert_equal (ci, [NaN, Inf]);
 %! assert_equal (stats.df, 0);
+%!test
+%! [h, pval, ci, stats] = vartest ([5, NaN, NaN], 1, 'tail', 'both');
+%! assert_equal (h, NaN);
+%! assert_equal (pval, NaN);
+%! assert_equal (ci, [NaN, NaN]);
+%! assert_equal (stats.df, 0);
+%!test
+%! [h, pval, ci, stats] = vartest ([5, NaN, NaN], 1, 'tail', 'left');
+%! assert_equal (h, NaN);
+%! assert_equal (pval, NaN);
+%! assert_equal (ci, [0, NaN]);
+%! assert_equal (stats.df, 0);
+%!test
+%! x = [5, 1; NaN, 2; NaN, 4];
+%! [h, pval, ci, stats] = vartest (x, 1);
+%! assert_equal (h, [NaN, 0]);
+%! assert_equal (pval, [NaN, 0.1939], 1e-4);
+%! assert_equal (ci, [NaN, 0.6325; NaN, 92.1617], 1e-4);
+%! assert_equal (stats.chisqstat, [0, 4.6667], 1e-4);
+%!test
+%! [h, pval, ci, stats] = vartest (5, 1);
+%! assert_equal (h, NaN);
+%! assert_equal (pval, NaN);
+%! assert_equal (ci, [NaN; NaN]);
+%! assert_equal (stats.df, 0);
+%!test
+%! [h, pval, ci] = vartest (5, 1, 'tail', 'right');
+%! assert_equal (h, NaN);
+%! assert_equal (pval, NaN);
+%! assert_equal (ci, [NaN; Inf]);
