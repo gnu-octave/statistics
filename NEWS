@@ -489,3 +489,53 @@
     partition.  Observations dropped for missing grouping values raise a
     warning, as in MATLAB, and summary lists groups in the order grp2idx
     numbers them.
+
+ Summary of important user-visible changes for statistics 2.1.4:
+-------------------------------------------------------------------
+
+ New functions and methods:
+ ==========================
+
+ ** fscmrmr:
+    rank predictors for classification by minimum redundancy and maximum
+    relevance, from a matrix or a table, with an adaptive estimate of mutual
+    information.  It follows the steps MATLAB documents, from which R2024a
+    departs once redundancy enters.
+
+ ** fsrmrmr:
+    rank predictors for regression by minimum redundancy and maximum
+    relevance, from a matrix or a table.  'UseMissing' counts missing values
+    as a value of their own, as MATLAB documents; MATLAB itself ignores the
+    option.
+
+ ** fsulaplacian:
+    rank features for unsupervised learning by Laplacian scores, from a
+    nearest-neighbour similarity graph or a given similarity matrix, as in
+    MATLAB.
+
+ Bug fixes:
+ ==========
+
+ ** chi2cdf, gamcdf:
+    zero degrees of freedom or a zero shape give NaN, as MATLAB documents,
+    where they were taken as all the mass at zero.
+
+ ** GeneralizedLinearModel.devianceTest:
+    a model of the intercept alone, or without an intercept, raises an error,
+    where the first failed on duplicate row names and the second returned a
+    meaningless test; the display leaves the test out for a model without an
+    intercept, as in MATLAB.
+
+ ** ncfrnd, ncx2rnd:
+    a zero noncentrality is accepted, where it raised an error, so ricernd
+    draws with s zero; ncx2rnd gives NaN for negative or NaN degrees of
+    freedom, where it returned numbers.
+
+ ** ncx2inv:
+    zero degrees of freedom give the quantiles above the mass at zero, where
+    they gave NaN.
+
+ ** vartest:
+    a group with fewer than two valid values gives NaN for h and pval in
+    every tail, where it gave p = 0 or p = 1; a scalar x no longer fails
+    (#549).
