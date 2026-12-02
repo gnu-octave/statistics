@@ -454,7 +454,10 @@
 					<li><a href="fitrtree.html" class="text-decoration-none font-monospace"><small>fitrtree</small></a></li>
 					<li><a href="fitSVMPosterior.html" class="text-decoration-none font-monospace"><small>fitSVMPosterior</small></a></li>
 					<li><a href="fscchi2.html" class="text-decoration-none font-monospace"><small>fscchi2</small></a></li>
+					<li><a href="fscmrmr.html" class="text-decoration-none font-monospace"><small>fscmrmr</small></a></li>
 					<li><a href="fsrftest.html" class="text-decoration-none font-monospace"><small>fsrftest</small></a></li>
+					<li><a href="fsrmrmr.html" class="text-decoration-none font-monospace"><small>fsrmrmr</small></a></li>
+					<li><a href="fsulaplacian.html" class="text-decoration-none font-monospace"><small>fsulaplacian</small></a></li>
 					<li><a href="gamboostinter.html" class="text-decoration-none font-monospace"><small>gamboostinter</small></a></li>
 					<li><a href="gamboostpairs.html" class="text-decoration-none font-monospace"><small>gamboostpairs</small></a></li>
 					<li><a href="gamboostpredict.html" class="text-decoration-none font-monospace"><small>gamboostpredict</small></a></li>
@@ -1107,9 +1110,15 @@
 <div class="ms-5">
 <p> For each element of <var>p</var>, compute the quantile (the inverse of the CDF) of
  the noncentral chi-squared distribution with <var>df</var> degrees of freedom and
- noncentrality parameter <var>mu</var>.  The size of <var>x</var> is the common size of
- <var>p</var>, <var>df</var>, and <var>mu</var>.  A scalar input functions as a constant
- matrix of the same size as the other inputs.
+ noncentrality parameter <var>lambda</var>.  The size of <var>x</var> is the common size
+ of <var>p</var>, <var>df</var>, and <var>lambda</var>.  A scalar input functions as a
+ constant matrix of the same size as the other inputs.
+</p>
+<p> Zero degrees of freedom are accepted, as in <code>ncx2cdf</code>: the distribution
+ then holds the mass <code>exp (-<var>lambda</var> / 2)</code> at zero, which is the
+ quantile of every <var>p</var> up to that mass.  With <var>lambda</var> zero as well
+ all the mass is at zero, so every <var>p</var> in [0, 1] gives 0, where MATLAB
+ gives <code>NaN</code> for <var>p</var> of 0 and 1.
 </p>
 <p> <code>ncx2inv</code> uses Newton&rsquo;s method to converge to the solution.
 </p>
@@ -1130,7 +1139,7 @@
   <a href="chi2inv.html">chi2inv</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/30b7657/inst/Distribution_Functions/ncx2inv.m">ncx2inv</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/75169fc/inst/Distribution_Functions/ncx2inv.m">ncx2inv</a>
 </p>
 </div>
         <div class="card rounded my-4">

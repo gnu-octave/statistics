@@ -454,7 +454,10 @@
 					<li><a href="fitrtree.html" class="text-decoration-none font-monospace"><small>fitrtree</small></a></li>
 					<li><a href="fitSVMPosterior.html" class="text-decoration-none font-monospace"><small>fitSVMPosterior</small></a></li>
 					<li><a href="fscchi2.html" class="text-decoration-none font-monospace"><small>fscchi2</small></a></li>
+					<li><a href="fscmrmr.html" class="text-decoration-none font-monospace"><small>fscmrmr</small></a></li>
 					<li><a href="fsrftest.html" class="text-decoration-none font-monospace"><small>fsrftest</small></a></li>
+					<li><a href="fsrmrmr.html" class="text-decoration-none font-monospace"><small>fsrmrmr</small></a></li>
+					<li><a href="fsulaplacian.html" class="text-decoration-none font-monospace"><small>fsulaplacian</small></a></li>
 					<li><a href="gamboostinter.html" class="text-decoration-none font-monospace"><small>gamboostinter</small></a></li>
 					<li><a href="gamboostpairs.html" class="text-decoration-none font-monospace"><small>gamboostpairs</small></a></li>
 					<li><a href="gamboostpredict.html" class="text-decoration-none font-monospace"><small>gamboostpredict</small></a></li>
@@ -1112,6 +1115,9 @@
 </p>
 <p> The size of <var>p</var> is the common size of <var>x</var> and <var>df</var>. A scalar
  input functions as a constant matrix of the same size as the other input.
+ <var>df</var> must be positive; zero or negative degrees of freedom give
+ <code>NaN</code>.  MATLAB documents <var>df</var> as positive too, yet its
+ <code>chi2cdf</code> treats zero degrees of freedom as all the mass at zero.
 </p>
 <p> <code><var>p</var> = chi2cdf (<var>x</var>, <var>df</var>, &quot;upper&quot;)</code> computes the upper tail
  probability of the chi-squared distribution with <var>df</var> degrees of freedom,
@@ -1132,7 +1138,7 @@
   <a href="chi2stat.html">chi2stat</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/30b7657/inst/Distribution_Functions/chi2cdf.m">chi2cdf</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/75169fc/inst/Distribution_Functions/chi2cdf.m">chi2cdf</a>
 </p>
 </div>
         <div class="card rounded my-4">
