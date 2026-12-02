@@ -2528,7 +2528,12 @@ endclassdef
 %!error<MultinomialRegression.plotResiduals: AX must be an axes.> ...
 %! plotResiduals (1, m)
 %!error<MultinomialRegression.plotSlice: AX applies to the histograms only.> ...
-%! plotSlice (gca, m)
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   plotSlice (gca, m);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
 %!error<MultinomialRegression.plotSlice: invalid optional paired argument.> ...
 %! plotSlice (m, 'histogram', 'Foo', 1)
 %!error<MultinomialRegression.plotSlice: 'ClassToPlot' names no class of the model.> ...
