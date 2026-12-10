@@ -1110,12 +1110,12 @@
 <p> Random arrays from the triangular distribution.
 </p>
 <div class="ms-5">
-<p> <code><var>r</var> = trirnd (<var>sigma</var>)</code> returns an array of random numbers
- chosen from the triangular distribution with lower limit parameter <var>a</var>,
- peak location (mode) parameter <var>b</var>, and upper limit parameter <var>c</var>.
- The size of <var>r</var> is the common size of <var>a</var>, <var>b</var>, and <var>c</var>.  A
- scalar input functions as a constant matrix of the same size as the other
- inputs.
+<p> <code><var>r</var> = trirnd (<var>a</var>, <var>b</var>, <var>c</var>)</code> returns an array of
+ random numbers chosen from the triangular distribution with lower limit
+ parameter <var>a</var>, peak location (mode) parameter <var>b</var>, and upper limit
+ parameter <var>c</var>.  The size of <var>r</var> is the common size of <var>a</var>,
+ <var>b</var>, and <var>c</var>.  A scalar input functions as a constant matrix of the
+ same size as the other inputs.
 </p>
 <p> When called with a single size argument, <code>trirnd</code> returns a square
  matrix with the dimension specified.  When called with more than one scalar
@@ -1141,7 +1141,7 @@
   <a href="tristat.html">tristat</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/75169fc/inst/Distribution_Functions/trirnd.m">trirnd</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Distribution_Functions/trirnd.m">trirnd</a>
 </p>
 </div>
 

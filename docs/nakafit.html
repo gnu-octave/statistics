@@ -1112,7 +1112,7 @@
 <p> Estimate mean and confidence intervals for the Nakagami distribution.
 </p>
 <div class="ms-5">
-<p> <code><var>mu0</var> = nakafit (<var>x</var>)</code> returns the maximum likelihood
+<p> <code><var>paramhat</var> = nakafit (<var>x</var>)</code> returns the maximum likelihood
  estimates of the parameters of the Nakagami distribution given the data in
  <var>x</var>.  <code><var>paramhat</var>(1)</code> is the shape parameter, <var>mu</var>, and
  <code><var>paramhat</var>(2)</code> is the spread parameter, <var>omega</var>.
@@ -1132,7 +1132,7 @@
  observed exactly.  By default, or if left empty,
  <code><var>censor</var> = zeros (size (<var>x</var>))</code>.
 </p>
-<p> <code>[&hellip;] = nakafit (<var>params</var>, <var>x</var>, <var>censor</var>, <var>freq</var>)</code>
+<p> <code>[&hellip;] = nakafit (<var>x</var>, <var>alpha</var>, <var>censor</var>, <var>freq</var>)</code>
  accepts a frequency vector, <var>freq</var>, of the same size as <var>x</var>.
  <var>freq</var> must contain non-negative integer frequencies for the
  corresponding elements in <var>x</var>.  By default, or if left empty,
@@ -1162,7 +1162,7 @@
   <a href="nakastat.html">nakastat</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/75169fc/inst/Distribution_Fitting/nakafit.m">nakafit</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Distribution_Fitting/nakafit.m">nakafit</a>
 </p>
 </div>
         <div class="card rounded my-4">

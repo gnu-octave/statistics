@@ -1111,12 +1111,13 @@
 <p> One-sample Z-test.
 </p>
 <div class="ms-5">
-<p> <code><var>h</var> = ztest (<var>x</var>, <var>v</var>)</code> performs a Z-test of the hypothesis
- that the data in the vector <var>x</var> come from a normal distribution with mean
- <var>m</var>, against the alternative that <var>x</var> comes from a normal
- distribution with a different mean <var>m</var>.  The result is <var>h</var> = 0 if the
- null hypothesis (&quot;mean is M&quot;) cannot be rejected at the 5% significance
- level, or <var>h</var> = 1 if the null hypothesis can be rejected at the 5% level.
+<p> <code><var>h</var> = ztest (<var>x</var>, <var>m</var>, <var>sigma</var>)</code> performs a Z-test of
+ the hypothesis that the data in the vector <var>x</var> come from a normal
+ distribution with mean <var>m</var> and known standard deviation <var>sigma</var>,
+ against the alternative that <var>x</var> comes from a normal distribution with a
+ different mean.  The result is <var>h</var> = 0 if the null hypothesis (&quot;mean is
+ M&quot;) cannot be rejected at the 5% significance level, or <var>h</var> = 1 if the
+ null hypothesis can be rejected at the 5% level.
 </p>
 <p> <var>x</var> may also be a matrix or an N-D array.  For matrices, <code>ztest</code>
  performs separate tests along each column of <var>x</var>, and returns a vector of
@@ -1162,7 +1163,7 @@
   <a href="kstest.html">kstest</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/75169fc/inst/Hypothesis_Testing/ztest.m">ztest</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Hypothesis_Testing/ztest.m">ztest</a>
 </p>
 </div>
 

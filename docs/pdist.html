@@ -1109,16 +1109,16 @@
 <p> Return the distance between any two rows in <var>X</var>.
 </p>
 <div class="ms-5">
-<p> <code><var>D</var> = pdist (<var>X</var></code> calculates the euclidean distance between
+<p> <code><var>D</var> = pdist (<var>X</var>)</code> calculates the euclidean distance between
  pairs of observations in <var>X</var>.  <var>X</var> must be an <em class="math">M&times;P</em> numeric
  matrix representing <em class="math">M</em> points in <em class="math">P</em>-dimensional space.  This
  function computes the pairwise distances returned in <var>D</var> as an
- <em class="math">M&times;(M-1)/P</em> row vector.  Use <code><var>Z</var> = squareform (<var>D</var>)</code> to
+ <em class="math">M&times;(M-1)/2</em> row vector.  Use <code><var>Z</var> = squareform (<var>D</var>)</code> to
  convert the row vector <var>D</var> into a an <em class="math">M&times;M</em> symmetric matrix <var>Z</var>,
  where <code><var>Z</var>(i,j)</code> corresponds to the pairwise distance between
  points <code>i</code> and <code>j</code>.
 </p>
-<p> <code><var>D</var> = pdist (<var>X</var>, <var>Y</var>, <var>Distance</var>)</code> returns the
+<p> <code><var>D</var> = pdist (<var>X</var>, <var>Distance</var>)</code> returns the
  distance between pairs of observations in <var>X</var> using the metric specified
  by <var>Distance</var>, which can be any of the following options.
 </p>
@@ -1131,10 +1131,10 @@
 <tr><td width="23%"><code>'fastsquaredeuclidean'</code></td><td width="65%">Euclidean distance computed
  with an alternative algorithm which may be faster but might reduce accuracy.</td></tr>
 <tr><td width="23%"><code>'seuclidean'</code></td><td width="65%">standardized Euclidean distance.  Each
- coordinate difference between the rows in <var>X</var> and the query matrix
- <var>Y</var> is scaled by dividing by the corresponding element of the standard
- deviation computed from <var>X</var>.  A different scaling vector can be specified
- with the subsequent <var>DistParameter</var> input argument.</td></tr>
+ coordinate difference between rows in <var>X</var> is scaled by dividing by the
+ corresponding element of the standard deviation computed from <var>X</var>.  A
+ different scaling vector can be specified with the subsequent
+ <var>DistParameter</var> input argument.</td></tr>
 <tr><td width="23%"><code>'mahalanobis'</code></td><td width="65%">Mahalanobis distance, computed using a
  positive definite covariance matrix.  A different covariance matrix can be
  specified with the subsequent <var>DistParameter</var> input argument.</td></tr>
@@ -1161,13 +1161,12 @@
  where <var>XI</var> is a <em class="math">1&times;P</em> vector containing a single observation in
  <em class="math">P</em>-dimensional space, <var>YI</var> is an <em class="math">N&times;P</em> matrix containing an
  arbitrary number of observations in the same <em class="math">P</em>-dimensional space, and
- <var>D2</var> is an <em class="math">N&times;P</em> vector of distances, where <code>(<var>D2</var>k)</code> is
- the distance between observations <var>XI</var> and <code>(<var>YI</var>k,:)</code>.</td></tr>
+ <var>D2</var> is an <em class="math">N&times;1</em> vector of distances, where <code><var>D2</var>(k)</code> is
+ the distance between observations <var>XI</var> and <code><var>YI</var>(k,:)</code>.</td></tr>
 </table>
 </div>
 
-<p> <code><var>D</var> = pdist (<var>X</var>, <var>Y</var>, <var>Distance</var>,
- <var>DistParameter</var>)</code>
+<p> <code><var>D</var> = pdist (<var>X</var>, <var>Distance</var>, <var>DistParameter</var>)</code>
  returns the distance using the metric specified by <var>Distance</var> and
  <var>DistParameter</var>.  The latter one can only be specified when the selected
  <var>Distance</var> is <code>'seuclidean'</code>, <code>'minkowski'</code>, and
@@ -1179,7 +1178,7 @@
   <a href="linkage.html">linkage</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/75169fc/inst/Nearest_Neighbors/pdist.m">pdist</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Nearest_Neighbors/pdist.m">pdist</a>
 </p>
 </div>
 

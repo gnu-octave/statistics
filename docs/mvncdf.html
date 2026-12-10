@@ -1137,10 +1137,10 @@
 <li> <em class="math">Pr{V(1)&lt;=X(1), V(2)&lt;=X(2), ... V(D)&lt;=X(D)}</em>.
 </li></ul>
 
-<p> <code><var>p</var> = mvncdf (<var>x_lo</var>, <var>x_hi</var>, <var>mu</var>, <var>sigma</var>)</code>
+<p> <code><var>p</var> = mvncdf (<var>x_lo</var>, <var>x_up</var>, <var>mu</var>, <var>sigma</var>)</code>
  returns the multivariate normal cumulative probability evaluated over the
  rectangle (hyper-rectangle for multivariate data in <var>x</var>) with lower and
- upper limits defined by <var>x_lo</var> and <var>x_hi</var>, respectively.
+ upper limits defined by <var>x_lo</var> and <var>x_up</var>, respectively.
 </p>
 <p> <code>[<var>p</var>, <var>err</var>] = mvncdf (&hellip;)</code> also returns an error estimate
  <var>err</var> in <var>p</var>.
@@ -1175,7 +1175,7 @@
   <a href="mvnrnd.html">mvnrnd</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/75169fc/inst/Distribution_Functions/mvncdf.m">mvncdf</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Distribution_Functions/mvncdf.m">mvncdf</a>
 </p>
 </div>
         <div class="card rounded my-4">
