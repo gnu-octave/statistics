@@ -23,16 +23,16 @@
 ##
 ## Return the distance between any two rows in @var{X}.
 ##
-## @code{@var{D} = pdist (@var{X}} calculates the euclidean distance between
+## @code{@var{D} = pdist (@var{X})} calculates the euclidean distance between
 ## pairs of observations in @var{X}.  @var{X} must be an @math{M*P} numeric
 ## matrix representing @math{M} points in @math{P}-dimensional space.  This
 ## function computes the pairwise distances returned in @var{D} as an
-## @math{M*(M-1)/P} row vector.  Use @code{@var{Z} = squareform (@var{D})} to
+## @math{M*(M-1)/2} row vector.  Use @code{@var{Z} = squareform (@var{D})} to
 ## convert the row vector @var{D} into a an @math{M*M} symmetric matrix @var{Z},
 ## where @qcode{@var{Z}(i,j)} corresponds to the pairwise distance between
 ## points @qcode{i} and @qcode{j}.
 ##
-## @code{@var{D} = pdist (@var{X}, @var{Y}, @var{Distance})} returns the
+## @code{@var{D} = pdist (@var{X}, @var{Distance})} returns the
 ## distance between pairs of observations in @var{X} using the metric specified
 ## by @var{Distance}, which can be any of the following options.
 ##
@@ -44,10 +44,10 @@
 ## @item @qcode{'fastsquaredeuclidean'} @tab Euclidean distance computed
 ## with an alternative algorithm which may be faster but might reduce accuracy.
 ## @item @qcode{'seuclidean'} @tab standardized Euclidean distance.  Each
-## coordinate difference between the rows in @var{X} and the query matrix
-## @var{Y} is scaled by dividing by the corresponding element of the standard
-## deviation computed from @var{X}.  A different scaling vector can be specified
-## with the subsequent @var{DistParameter} input argument.
+## coordinate difference between rows in @var{X} is scaled by dividing by the
+## corresponding element of the standard deviation computed from @var{X}.  A
+## different scaling vector can be specified with the subsequent
+## @var{DistParameter} input argument.
 ## @item @qcode{'mahalanobis'} @tab Mahalanobis distance, computed using a
 ## positive definite covariance matrix.  A different covariance matrix can be
 ## specified with the subsequent @var{DistParameter} input argument.
@@ -78,8 +78,7 @@
 ## the distance between observations @var{XI} and @qcode{(@var{YI}k,:)}.
 ## @end multitable
 ##
-## @code{@var{D} = pdist (@var{X}, @var{Y}, @var{Distance},
-## @var{DistParameter})}
+## @code{@var{D} = pdist (@var{X}, @var{Distance}, @var{DistParameter})}
 ## returns the distance using the metric specified by @var{Distance} and
 ## @var{DistParameter}.  The latter one can only be specified when the selected
 ## @var{Distance} is @qcode{'seuclidean'}, @qcode{'minkowski'}, and

@@ -25,12 +25,12 @@
 ##
 ## Random arrays from the triangular distribution.
 ##
-## @code{@var{r} = trirnd (@var{sigma})} returns an array of random numbers
-## chosen from the triangular distribution with lower limit parameter @var{a},
-## peak location (mode) parameter @var{b}, and upper limit parameter @var{c}.
-## The size of @var{r} is the common size of @var{a}, @var{b}, and @var{c}.  A
-## scalar input functions as a constant matrix of the same size as the other
-## inputs.
+## @code{@var{r} = trirnd (@var{a}, @var{b}, @var{c})} returns an array of
+## random numbers chosen from the triangular distribution with lower limit
+## parameter @var{a}, peak location (mode) parameter @var{b}, and upper limit
+## parameter @var{c}.  The size of @var{r} is the common size of @var{a},
+## @var{b}, and @var{c}.  A scalar input functions as a constant matrix of the
+## same size as the other inputs.
 ##
 ## When called with a single size argument, @code{trirnd} returns a square
 ## matrix with the dimension specified.  When called with more than one scalar

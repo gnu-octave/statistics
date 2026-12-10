@@ -18,6 +18,7 @@
 ## -*- texinfo -*-
 ## @deftypefn  {statistics} {@var{nlogL} =} betalike (@var{params}, @var{x})
 ## @deftypefnx {statistics} {[@var{nlogL}, @var{avar}] =} betalike (@var{params}, @var{x})
+## @deftypefnx {statistics} {[@dots{}] =} betalike (@var{params}, @var{x}, @var{freq})
 ##
 ## Negative log-likelihood for the Beta distribution.
 ##

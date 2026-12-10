@@ -42,7 +42,7 @@
 ## 0.05 corresponding to 95% confidence intervals.  Pass in @qcode{[]} for
 ## @var{alpha} to use the default values.
 ##
-## @code{[@dots{}] = gevfit (@var{params}, @var{x}, @var{freq})} accepts a
+## @code{[@dots{}] = gevfit (@var{x}, @var{alpha}, @var{freq})} accepts a
 ## frequency vector, @var{freq}, of the same size as @var{x}.  @var{freq}
 ## must contain non-negative integer frequencies for the corresponding elements
 ## in @var{x}.  By default, or if left empty,

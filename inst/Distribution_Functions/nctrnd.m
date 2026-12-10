@@ -22,7 +22,7 @@
 ##
 ## Random arrays from the noncentral @math{t}-distribution.
 ##
-## @code{@var{x} = nctrnd (@var{p}, @var{df}, @var{mu})} returns an array of
+## @code{@var{r} = nctrnd (@var{df}, @var{mu})} returns an array of
 ## random numbers chosen from the noncentral @math{t}-distribution with @var{df}
 ## degrees of freedom and noncentrality parameter @var{mu}.  The size of
 ## @var{r} is the common size of @var{df} and @var{mu}.  A scalar input

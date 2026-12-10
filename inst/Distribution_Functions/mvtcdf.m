@@ -49,10 +49,10 @@
 ## @item @math{Pr@{T(1)<=X(1), T(2)<=X(2), ... T(D)<=X(D)@}}.
 ## @end itemize
 ##
-## @code{@var{p} = mvtcdf (@var{x_lo}, @var{x_hi}, @var{rho}, @var{df})} returns
+## @code{@var{p} = mvtcdf (@var{x_lo}, @var{x_up}, @var{rho}, @var{df})} returns
 ## the multivariate Student's t cumulative probability evaluated over the
 ## rectangle (hyper-rectangle for multivariate data in @var{x}) with lower and
-## upper limits defined by @var{x_lo} and @var{x_hi}, respectively.
+## upper limits defined by @var{x_lo} and @var{x_up}, respectively.
 ##
 ## @code{[@var{p}, @var{err}] = mvtcdf (@dots{})} also returns an error estimate
 ## @var{err} in @var{p}.

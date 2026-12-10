@@ -50,10 +50,10 @@
 ## @item @math{Pr@{V(1)<=X(1), V(2)<=X(2), ... V(D)<=X(D)@}}.
 ## @end itemize
 ##
-## @code{@var{p} = mvncdf (@var{x_lo}, @var{x_hi}, @var{mu}, @var{sigma})}
+## @code{@var{p} = mvncdf (@var{x_lo}, @var{x_up}, @var{mu}, @var{sigma})}
 ## returns the multivariate normal cumulative probability evaluated over the
 ## rectangle (hyper-rectangle for multivariate data in @var{x}) with lower and
-## upper limits defined by @var{x_lo} and @var{x_hi}, respectively.
+## upper limits defined by @var{x_lo} and @var{x_up}, respectively.
 ##
 ## @code{[@var{p}, @var{err}] = mvncdf (@dots{})} also returns an error estimate
 ## @var{err} in @var{p}.

@@ -18,29 +18,29 @@
 ## -*- texinfo -*-
 ## @deftypefn  {statistics} {@var{nlogL} =} wbllike (@var{params}, @var{x})
 ## @deftypefnx {statistics} {[@var{nlogL}, @var{acov}] =} wbllike (@var{params}, @var{x})
-## @deftypefnx {statistics} {[@dots{}] =} wbllike (@var{params}, @var{x}, @var{alpha}, @var{censor})
-## @deftypefnx {statistics} {[@dots{}] =} wbllike (@var{params}, @var{x}, @var{alpha}, @var{censor}, @var{freq})
+## @deftypefnx {statistics} {[@dots{}] =} wbllike (@var{params}, @var{x}, @var{censor})
+## @deftypefnx {statistics} {[@dots{}] =} wbllike (@var{params}, @var{x}, @var{censor}, @var{freq})
 ##
 ## Negative log-likelihood for the Weibull distribution.
 ##
-## @code{@var{nlogL} = wbllike (@var{params}, @var{data})} returns the negative
+## @code{@var{nlogL} = wbllike (@var{params}, @var{x})} returns the negative
 ## log-likelihood of the data in @var{x} corresponding to the Weibull
 ## distribution with (1) scale parameter @math{lambda} and (2) shape parameter
 ## @math{k} given in the two-element vector @var{params}.
 ##
-## @code{[@var{nlogL}, @var{acov}] = wbllike (@var{params}, @var{data})} also
+## @code{[@var{nlogL}, @var{acov}] = wbllike (@var{params}, @var{x})} also
 ## returns the inverse of Fisher's information matrix, @var{acov}.  If the input
 ## parameter values in @var{params} are the maximum likelihood estimates, the
 ## diagonal elements of @var{acov} are their asymptotic variances.  @var{acov}
 ## is based on the observed Fisher's information, not the expected information.
 ##
-## @code{[@dots{}] = wbllike (@var{params}, @var{data}, @var{censor})} accepts a
+## @code{[@dots{}] = wbllike (@var{params}, @var{x}, @var{censor})} accepts a
 ## boolean vector, @var{censor}, of the same size as @var{x} with @qcode{1}s for
 ## observations that are right-censored and @qcode{0}s for observations that are
 ## observed exactly.  By default, or if left empty,
 ## @qcode{@var{censor} = zeros (size (@var{x}))}.
 ##
-## @code{[@dots{}] = wbllike (@var{params}, @var{data}, @var{censor},
+## @code{[@dots{}] = wbllike (@var{params}, @var{x}, @var{censor},
 ## @var{freq})} accepts a frequency vector, @var{freq}, of the same size as
 ## @var{x}.  @var{freq} typically contains integer frequencies for the
 ## corresponding elements in @var{x}, but may contain any non-integer

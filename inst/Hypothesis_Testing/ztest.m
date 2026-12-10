@@ -25,12 +25,13 @@
 ##
 ## One-sample Z-test.
 ##
-## @code{@var{h} = ztest (@var{x}, @var{v})} performs a Z-test of the hypothesis
-## that the data in the vector @var{x} come from a normal distribution with mean
-## @var{m}, against the alternative that @var{x} comes from a normal
-## distribution with a different mean @var{m}.  The result is @var{h} = 0 if the
-## null hypothesis ("mean is M") cannot be rejected at the 5% significance
-## level, or @var{h} = 1 if the null hypothesis can be rejected at the 5% level.
+## @code{@var{h} = ztest (@var{x}, @var{m}, @var{sigma})} performs a Z-test of
+## the hypothesis that the data in the vector @var{x} come from a normal
+## distribution with mean @var{m} and known standard deviation @var{sigma},
+## against the alternative that @var{x} comes from a normal distribution with a
+## different mean.  The result is @var{h} = 0 if the null hypothesis ("mean is
+## M") cannot be rejected at the 5% significance level, or @var{h} = 1 if the
+## null hypothesis can be rejected at the 5% level.
 ##
 ## @var{x} may also be a matrix or an N-D array.  For matrices, @code{ztest}
 ## performs separate tests along each column of @var{x}, and returns a vector of

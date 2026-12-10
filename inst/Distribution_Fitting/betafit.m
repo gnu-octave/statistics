@@ -39,7 +39,7 @@
 ## parameter.  By default, the optional argument @var{alpha} is 0.05
 ## corresponding to 95% confidence intervals.
 ##
-## @code{[@dots{}] = betafit (@var{params}, @var{x}, @var{freq})} accepts a
+## @code{[@dots{}] = betafit (@var{x}, @var{alpha}, @var{freq})} accepts a
 ## frequency vector, @var{freq}, of the same size as @var{x}.  @var{freq}
 ## must contain non-negative integer frequencies for the corresponding elements
 ## in @var{x}.  By default, or if left empty,

@@ -37,15 +37,15 @@
 ## The first column of @var{paramci} includes the location parameter @var{mu}
 ## without any confidence bounds.
 ##
-## @code{[@dots{}] = hnfit (@var{x}, @var{alpha})} also returns the
+## @code{[@dots{}] = hnfit (@var{x}, @var{mu}, @var{alpha})} also returns the
 ## @qcode{100 * (1 - @var{alpha})} percent confidence intervals of the estimated
 ## scale parameter.  By default, the optional argument @var{alpha} is 0.05
 ## corresponding to 95% confidence intervals.
 ##
-## @code{[@dots{}] = hnfit (@var{params}, @var{x}, @var{freq})} accepts a
-## frequency vector, @var{freq}, of the same size as @var{x}.  @var{freq}
-## must contain non-negative integer frequencies for the corresponding elements
-## in @var{x}.  By default, or if left empty,
+## @code{[@dots{}] = hnfit (@var{x}, @var{mu}, @var{alpha}, @var{freq})}
+## accepts a frequency vector, @var{freq}, of the same size as @var{x}.
+## @var{freq} must contain non-negative integer frequencies for the
+## corresponding elements in @var{x}.  By default, or if left empty,
 ## @qcode{@var{freq} = ones (size (@var{x}))}.
 ##
 ## The half-normal CDF is only defined for @qcode{@var{x} >= @var{mu}}.

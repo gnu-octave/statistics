@@ -25,7 +25,7 @@
 ##
 ## Estimate mean and confidence intervals for the Nakagami distribution.
 ##
-## @code{@var{mu0} = nakafit (@var{x})} returns the maximum likelihood
+## @code{@var{paramhat} = nakafit (@var{x})} returns the maximum likelihood
 ## estimates of the parameters of the Nakagami distribution given the data in
 ## @var{x}.  @qcode{@var{paramhat}(1)} is the shape parameter, @var{mu}, and
 ## @qcode{@var{paramhat}(2)} is the spread parameter, @var{omega}.
@@ -45,7 +45,7 @@
 ## observed exactly.  By default, or if left empty,
 ## @qcode{@var{censor} = zeros (size (@var{x}))}.
 ##
-## @code{[@dots{}] = nakafit (@var{params}, @var{x}, @var{censor}, @var{freq})}
+## @code{[@dots{}] = nakafit (@var{x}, @var{alpha}, @var{censor}, @var{freq})}
 ## accepts a frequency vector, @var{freq}, of the same size as @var{x}.
 ## @var{freq} must contain non-negative integer frequencies for the
 ## corresponding elements in @var{x}.  By default, or if left empty,
