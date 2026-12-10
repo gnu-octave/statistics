@@ -4,7 +4,7 @@
 # rows: 3
 # columns: 53
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 7
 betafit
@@ -13,7 +13,7 @@ betafit
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 2039
+# length: 2038
 statistics: paramhat = betafit (x)
 statistics: [paramhat, paramci] = betafit (x)
 statistics: [paramhat, paramci] = betafit (x, alpha)
@@ -36,7 +36,7 @@ confidence intervals for the parameter estimates.
 parameter. By default, the optional argument alpha is 0.05
 corresponding to 95% confidence intervals.
 
-[...] = betafit (params, x, freq) accepts a
+[...] = betafit (x, alpha, freq) accepts a
 frequency vector, freq, of the same size as x. freq
 must contain non-negative integer frequencies for the corresponding elements
 in x. By default, or if left empty,
@@ -79,7 +79,7 @@ Estimate parameters and confidence intervals for the Beta distribution.
 
 
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 8
 betalike
@@ -88,9 +88,10 @@ betalike
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1467
+# length: 1514
 statistics: nlogL = betalike (params, x)
 statistics: [nlogL, avar] = betalike (params, x)
+statistics: [...] = betalike (params, x, freq)
 Negative log-likelihood for the Beta distribution.
 
 nlogL = betalike (params, x) returns the negative
@@ -1086,7 +1087,7 @@ Estimate parameter and confidence intervals for the geometric distribution.
 
 
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 6
 gevfit
@@ -1095,7 +1096,7 @@ gevfit
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 2481
+# length: 2480
 statistics: paramhat = gevfit (x)
 statistics: [paramhat, paramci] = gevfit (x)
 statistics: [paramhat, paramci] = gevfit (x, alpha)
@@ -1120,7 +1121,7 @@ parameter estimates. By default, the optional argument alpha is
 0.05 corresponding to 95% confidence intervals. Pass in [] for
 alpha to use the default values.
 
-[...] = gevfit (params, x, freq) accepts a
+[...] = gevfit (x, alpha, freq) accepts a
 frequency vector, freq, of the same size as x. freq
 must contain non-negative integer frequencies for the corresponding elements
 in x. By default, or if left empty,
@@ -1618,7 +1619,7 @@ Negative log-likelihood for the extreme value distribution.
 
 
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 5
 hnfit
@@ -1627,7 +1628,7 @@ hnfit
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1581
+# length: 1588
 statistics: [paramhat, paramci] = hnfit (x, mu)
 statistics: [paramhat, paramci] = hnfit (x, mu, alpha)
 statistics: [paramhat, paramci] = hnfit (x, mu, alpha, freq)
@@ -1648,15 +1649,15 @@ the 95% confidence intervals for the estimated scale parameter sigma.
 The first column of paramci includes the location parameter mu
 without any confidence bounds.
 
-[...] = hnfit (x, alpha) also returns the
+[...] = hnfit (x, mu, alpha) also returns the
 100 * (1 - alpha) percent confidence intervals of the estimated
 scale parameter. By default, the optional argument alpha is 0.05
 corresponding to 95% confidence intervals.
 
-[...] = hnfit (params, x, freq) accepts a
-frequency vector, freq, of the same size as x. freq
-must contain non-negative integer frequencies for the corresponding elements
-in x. By default, or if left empty,
+[...] = hnfit (x, mu, alpha, freq)
+accepts a frequency vector, freq, of the same size as x.
+freq must contain non-negative integer frequencies for the
+corresponding elements in x. By default, or if left empty,
 freq = ones (size (x)).
 
 The half-normal CDF is only defined for x >= mu.
@@ -2303,7 +2304,7 @@ Negative log-likelihood for the lognormal distribution.
 
 
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 7
 nakafit
@@ -2312,7 +2313,7 @@ nakafit
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1936
+# length: 1940
 statistics: paramhat = nakafit (x)
 statistics: [paramhat, paramci] = nakafit (x)
 statistics: [paramhat, paramci] = nakafit (x, alpha)
@@ -2321,7 +2322,7 @@ statistics: [...] = nakafit (x, alpha, censor, freq)
 statistics: [...] = nakafit (x, alpha, censor, freq, options)
 Estimate mean and confidence intervals for the Nakagami distribution.
 
-mu0 = nakafit (x) returns the maximum likelihood
+paramhat = nakafit (x) returns the maximum likelihood
 estimates of the parameters of the Nakagami distribution given the data in
 x. paramhat(1) is the shape parameter, mu, and
 paramhat(2) is the spread parameter, omega.
@@ -2341,7 +2342,7 @@ observations that are right-censored and 0s for observations that are
 observed exactly. By default, or if left empty,
 censor = zeros (size (x)).
 
-[...] = nakafit (params, x, censor, freq)
+[...] = nakafit (x, alpha, censor, freq)
 accepts a frequency vector, freq, of the same size as x.
 freq must contain non-negative integer frequencies for the
 corresponding elements in x. By default, or if left empty,
@@ -3593,7 +3594,7 @@ Estimate parameters and confidence intervals for the Weibull distribution.
 
 
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 7
 wbllike
@@ -3602,31 +3603,31 @@ wbllike
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1652
+# length: 1626
 statistics: nlogL = wbllike (params, x)
 statistics: [nlogL, acov] = wbllike (params, x)
-statistics: [...] = wbllike (params, x, alpha, censor)
-statistics: [...] = wbllike (params, x, alpha, censor, freq)
+statistics: [...] = wbllike (params, x, censor)
+statistics: [...] = wbllike (params, x, censor, freq)
 Negative log-likelihood for the Weibull distribution.
 
-nlogL = wbllike (params, data) returns the negative
+nlogL = wbllike (params, x) returns the negative
 log-likelihood of the data in x corresponding to the Weibull
 distribution with (1) scale parameter lambda and (2) shape parameter
 k given in the two-element vector params.
 
-[nlogL, acov] = wbllike (params, data) also
+[nlogL, acov] = wbllike (params, x) also
 returns the inverse of Fisher's information matrix, acov. If the input
 parameter values in params are the maximum likelihood estimates, the
 diagonal elements of acov are their asymptotic variances. acov
 is based on the observed Fisher's information, not the expected information.
 
-[...] = wbllike (params, data, censor) accepts a
+[...] = wbllike (params, x, censor) accepts a
 boolean vector, censor, of the same size as x with 1s for
 observations that are right-censored and 0s for observations that are
 observed exactly. By default, or if left empty,
 censor = zeros (size (x)).
 
-[...] = wbllike (params, data, censor,
+[...] = wbllike (params, x, censor,
 freq) accepts a frequency vector, freq, of the same size as
 x. freq typically contains integer frequencies for the
 corresponding elements in x, but may contain any non-integer

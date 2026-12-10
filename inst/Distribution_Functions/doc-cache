@@ -5140,7 +5140,7 @@ Random arrays from the multinomial distribution.
 
 
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 6
 mvncdf
@@ -5181,10 +5181,10 @@ defined by x.
 
 Pr{V(1)<=X(1), V(2)<=X(2), ... V(D)<=X(D)}.
 
-p = mvncdf (x_lo, x_hi, mu, sigma)
+p = mvncdf (x_lo, x_up, mu, sigma)
 returns the multivariate normal cumulative probability evaluated over the
 rectangle (hyper-rectangle for multivariate data in x) with lower and
-upper limits defined by x_lo and x_hi, respectively.
+upper limits defined by x_lo and x_up, respectively.
 
 [p, err] = mvncdf (...) also returns an error estimate
 err in p.
@@ -5343,7 +5343,7 @@ Random vectors from the multivariate normal distribution.
 
 
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 6
 mvtcdf
@@ -5383,10 +5383,10 @@ x.
 
 Pr{T(1)<=X(1), T(2)<=X(2), ... T(D)<=X(D)}.
 
-p = mvtcdf (x_lo, x_hi, rho, df) returns
+p = mvtcdf (x_lo, x_up, rho, df) returns
 the multivariate Student's t cumulative probability evaluated over the
 rectangle (hyper-rectangle for multivariate data in x) with lower and
-upper limits defined by x_lo and x_hi, respectively.
+upper limits defined by x_lo and x_up, respectively.
 
 [p, err] = mvtcdf (...) also returns an error estimate
 err in p.
@@ -6179,7 +6179,7 @@ Noncentral F-probability density function (PDF).
 
 
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 6
 ncfrnd
@@ -6188,15 +6188,14 @@ ncfrnd
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1299
+# length: 1296
 statistics: r = ncfrnd (df1, df2, lambda)
 statistics: r = ncfrnd (df1, df2, lambda, rows, cols, ...)
 statistics: r = ncfrnd (df1, df2, lambda, [sz])
 Random arrays from the noncentral F-distribution.
 
-x = ncfrnd (p, df1, df2, lambda) returns
-an array of random numbers chosen from the noncentral F-distribution
-with
+r = ncfrnd (df1, df2, lambda) returns an
+array of random numbers chosen from the noncentral F-distribution with
 df1 and df2 degrees of freedom and noncentrality parameter
 lambda. The size of r is the common size of df1,
 df2, and lambda. A scalar input functions as a constant matrix
@@ -6374,7 +6373,7 @@ Noncentral t-probability density function (PDF).
 
 
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 6
 nctrnd
@@ -6383,13 +6382,13 @@ nctrnd
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1187
+# length: 1184
 statistics: r = nctrnd (df, mu)
 statistics: r = nctrnd (df, mu, rows, cols, ...)
 statistics: r = nctrnd (df, mu, [sz])
 Random arrays from the noncentral t-distribution.
 
-x = nctrnd (p, df, mu) returns an array of
+r = nctrnd (df, mu) returns an array of
 random numbers chosen from the noncentral t-distribution with df
 degrees of freedom and noncentrality parameter mu. The size of
 r is the common size of df and mu. A scalar input
@@ -8538,7 +8537,7 @@ Triangular probability density function (PDF).
 
 
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 6
 trirnd
@@ -8547,19 +8546,19 @@ trirnd
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1511
+# length: 1513
 statistics: r = trirnd (a, b, c)
 statistics: r = trirnd (a, b, c, rows)
 statistics: r = trirnd (a, b, c, rows, cols, ...)
 statistics: r = trirnd (a, b, c, [sz])
 Random arrays from the triangular distribution.
 
-r = trirnd (sigma) returns an array of random numbers
-chosen from the triangular distribution with lower limit parameter a,
-peak location (mode) parameter b, and upper limit parameter c.
-The size of r is the common size of a, b, and c. A
-scalar input functions as a constant matrix of the same size as the other
-inputs.
+r = trirnd (a, b, c) returns an array of
+random numbers chosen from the triangular distribution with lower limit
+parameter a, peak location (mode) parameter b, and upper limit
+parameter c. The size of r is the common size of a,
+b, and c. A scalar input functions as a constant matrix of the
+same size as the other inputs.
 
 When called with a single size argument, trirnd returns a square
 matrix with the dimension specified. When called with more than one scalar

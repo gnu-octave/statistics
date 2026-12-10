@@ -5123,7 +5123,7 @@ Test for equal variances across multiple groups.
 
 
 # name: <cell-element>
-# type: sq_string
+# type: string
 # elements: 1
 # length: 5
 ztest
@@ -5132,7 +5132,7 @@ ztest
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1702
+# length: 1742
 statistics: h = ztest (x, m, sigma)
 statistics: h = ztest (x, m, sigma, Name, Value)
 statistics: [h, pval] = ztest (...)
@@ -5140,12 +5140,13 @@ statistics: [h, pval, ci] = ztest (...)
 statistics: [h, pval, ci, zvalue] = ztest (...)
 One-sample Z-test.
 
-h = ztest (x, v) performs a Z-test of the hypothesis
-that the data in the vector x come from a normal distribution with mean
-m, against the alternative that x comes from a normal
-distribution with a different mean m. The result is h = 0 if the
-null hypothesis ("mean is M") cannot be rejected at the 5% significance
-level, or h = 1 if the null hypothesis can be rejected at the 5% level.
+h = ztest (x, m, sigma) performs a Z-test of
+the hypothesis that the data in the vector x come from a normal
+distribution with mean m and known standard deviation sigma,
+against the alternative that x comes from a normal distribution with a
+different mean. The result is h = 0 if the null hypothesis ("mean is
+M") cannot be rejected at the 5% significance level, or h = 1 if the
+null hypothesis can be rejected at the 5% level.
 
 x may also be a matrix or an N-D array. For matrices, ztest
 performs separate tests along each column of x, and returns a vector of
