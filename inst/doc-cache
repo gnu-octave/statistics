@@ -263,7 +263,7 @@ Read one option out of a statistics options structure.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 7
 statset

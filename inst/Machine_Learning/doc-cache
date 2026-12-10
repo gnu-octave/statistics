@@ -3155,7 +3155,7 @@ Save a ClassificationDiscriminant object.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 18
 ClassificationECOC
@@ -7064,7 +7064,7 @@ Save a ClassificationGAM object.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 17
 ClassificationKNN
@@ -10321,7 +10321,7 @@ Keep a subset of the fitted regularization strengths.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 24
 ClassificationNaiveBayes
@@ -16664,7 +16664,7 @@ Apply a function to each fold of a cross-validated model.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 17
 ClassificationSVM
@@ -18380,7 +18380,7 @@ Save a ClassificationSVM object.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 18
 ClassificationTree
@@ -23764,7 +23764,7 @@ Save a CompactClassificationGAM object.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 31
 CompactClassificationNaiveBayes
@@ -43550,7 +43550,7 @@ Save a support vector regression model to a file.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 14
 RegressionTree
@@ -48564,7 +48564,7 @@ Fit a Support Vector Machine classification model.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 8
 fitctree
@@ -49415,7 +49415,7 @@ Fit a support vector machine regression model.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 8
 fitrtree
@@ -49539,7 +49539,7 @@ Fit a binary decision tree for regression.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 7
 fscchi2
@@ -49820,7 +49820,7 @@ Rank the predictors for classification by minimum redundancy and maximum relevan
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 8
 fsrftest

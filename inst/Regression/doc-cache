@@ -12197,7 +12197,7 @@ Fit a repeated measures model.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 6
 glmfit
@@ -12444,7 +12444,7 @@ Inverse prediction from a simple linear regression.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 5
 lasso
@@ -12537,7 +12537,7 @@ Lasso and elastic-net regularized least-squares regression.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 8
 lassoglm

@@ -1026,7 +1026,7 @@ Nonclassical (metric and nonmetric) multidimensional scaling.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 4
 nnmf
@@ -1520,7 +1520,7 @@ Procrustes Analysis.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 7
 relieff
@@ -1838,7 +1838,7 @@ Rotate a factor-loading matrix.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 12
 sequentialfs
@@ -2043,7 +2043,7 @@ Sparse filtering for feature extraction.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 4
 tsne

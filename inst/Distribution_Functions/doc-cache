@@ -3573,7 +3573,7 @@ Hypergeometric cumulative distribution function (CDF).
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 7
 hygeinv
@@ -3628,7 +3628,7 @@ Inverse of the hypergeometric cumulative distribution function (iCDF).
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 7
 hygepdf
@@ -3689,7 +3689,7 @@ Hypergeometric probability density function (PDF).
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 7
 hygernd
