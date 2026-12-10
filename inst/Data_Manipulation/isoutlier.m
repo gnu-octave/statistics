@@ -1,4 +1,4 @@
-## Copyright (C) 2023 Andreas Bertsatos <abertsatos@biol.uoa.gr>
+## Copyright (C) 2023-2026 Andreas Bertsatos <abertsatos@biol.uoa.gr>
 ##
 ## This file is part of the statistics package for GNU Octave.
 ##
@@ -323,8 +323,8 @@ function [TF, L, U, C] = isoutlier (x, varargin)
 
     elseif (isnumeric (varargin{1}))
       dim = varargin{1};
-      if (! fix (dim) == dim || dim < 1 || ! isscalar (dim) ||
-          ! isscalar (varargin{1}))
+      if (! (isreal (dim) && isscalar (dim) && isfinite (dim) &&
+             dim >= 1 && fix (dim) == dim))
         error ("isoutlier: DIM must be a positive integer scalar.");
       endif
       varargin(1) = [];
@@ -1058,3 +1058,7 @@ endfunction
 %!error<isoutlier: DIM must be a positive integer scalar.> isoutlier (A, 0);
 %!error<isoutlier: DIM must be a positive integer scalar.> isoutlier (A, [1 2]);
 %!error<isoutlier: DIM must be a positive integer scalar.> isoutlier (A, -2);
+%!error<isoutlier: DIM must be a positive integer scalar.> isoutlier (A, 1.5);
+%!error<isoutlier: DIM must be a positive integer scalar.> isoutlier (A, Inf);
+%!error<isoutlier: DIM must be a positive integer scalar.> isoutlier (A, NaN);
+%!error<isoutlier: DIM must be a positive integer scalar.> isoutlier (A, 1i);
