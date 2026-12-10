@@ -4,7 +4,7 @@
 # rows: 3
 # columns: 53
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 7
 betafit
@@ -79,7 +79,7 @@ Estimate parameters and confidence intervals for the Beta distribution.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 8
 betalike
@@ -1087,7 +1087,7 @@ Estimate parameter and confidence intervals for the geometric distribution.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 6
 gevfit
@@ -1619,7 +1619,7 @@ Negative log-likelihood for the extreme value distribution.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 5
 hnfit
@@ -2304,7 +2304,7 @@ Negative log-likelihood for the lognormal distribution.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 7
 nakafit
@@ -3594,7 +3594,7 @@ Estimate parameters and confidence intervals for the Weibull distribution.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 7
 wbllike

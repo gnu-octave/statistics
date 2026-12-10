@@ -5140,7 +5140,7 @@ Random arrays from the multinomial distribution.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 6
 mvncdf
@@ -5343,7 +5343,7 @@ Random vectors from the multivariate normal distribution.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 6
 mvtcdf
@@ -6179,7 +6179,7 @@ Noncentral F-probability density function (PDF).
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 6
 ncfrnd
@@ -6373,7 +6373,7 @@ Noncentral t-probability density function (PDF).
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 6
 nctrnd
@@ -8537,7 +8537,7 @@ Triangular probability density function (PDF).
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 6
 trirnd

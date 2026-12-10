@@ -1444,7 +1444,7 @@ Dissimilarity between the rows of two samples of nominal data.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 5
 pdist
@@ -1533,7 +1533,7 @@ Return the distance between any two rows in X.
 
 
 # name: <cell-element>
-# type: string
+# type: sq_string
 # elements: 1
 # length: 6
 pdist2
