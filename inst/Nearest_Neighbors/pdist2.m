@@ -76,8 +76,8 @@
 ## where @var{XI} is a @math{1*P} vector containing a single observation in
 ## @math{P}-dimensional space, @var{YI} is an @math{N*P} matrix containing an
 ## arbitrary number of observations in the same @math{P}-dimensional space, and
-## @var{D2} is an @math{N*P} vector of distances, where @qcode{(@var{D2}k)} is
-## the distance between observations @var{XI} and @qcode{(@var{YI}k,:)}.
+## @var{D2} is an @math{N*1} vector of distances, where @qcode{@var{D2}(k)} is
+## the distance between observations @var{XI} and @qcode{@var{YI}(k,:)}.
 ## @end multitable
 ##
 ## @code{@var{D} = pdist2 (@var{X}, @var{Y}, @var{Distance},
