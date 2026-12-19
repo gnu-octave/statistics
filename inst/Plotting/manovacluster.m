@@ -98,5 +98,30 @@ endfunction
 %!   close (hf);
 %! end_unwind_protect
 
+%!test  # a second call replaces the first
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   stats.gmdist = [0, 1, 4; 1, 0, 2; 4, 2, 0];
+%!   stats.gnames = {'a'; 'b'; 'c'};
+%!   manovacluster (stats);
+%!   h = manovacluster (stats);
+%!   assert_equal (sort (get (gca (), 'children')), sort (h(:)));
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # hold on keeps the first plot
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   stats.gmdist = [0, 1, 4; 1, 0, 2; 4, 2, 0];
+%!   stats.gnames = {'a'; 'b'; 'c'};
+%!   h1 = manovacluster (stats);
+%!   hold on
+%!   h2 = manovacluster (stats);
+%!   assert_equal (sort (get (gca (), 'children')), sort ([h1(:); h2(:)]));
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
 ## Test input validation
 %!error manovacluster (stats, 'some');

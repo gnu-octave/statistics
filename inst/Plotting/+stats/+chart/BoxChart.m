@@ -510,8 +510,8 @@ classdef BoxChart < handle
     ## Create a @code{stats.chart.BoxChart} object.
     ##
     ## @var{hax} is the axes to draw into, or empty for the current axes,
-    ## which is resolved only once every value has been accepted.  @var{spec}
-    ## is a structure carrying
+    ## which is resolved only once every value has been accepted, and cleared
+    ## unless hold is on.  @var{spec} is a structure carrying
     ## the data as @code{boxchart} resolved it, with the fields
     ## @qcode{XData}, @qcode{YData}, @qcode{SourceTable}, @qcode{XVariable},
     ## @qcode{YVariable} and @qcode{XDataMode}, and @var{args} the
@@ -544,11 +544,13 @@ classdef BoxChart < handle
         this.(name) = value;
       endfor
 
-      ## The axes comes last, so a rejected value leaves no figure behind
+      ## The axes comes last, so a rejected value leaves no figure behind and
+      ## clears nothing.  It is cleared unless hold is on.
       if (isempty (hax))
-        hax = gca ();
+        this.Parent = newplot ();
+      else
+        this.Parent = newplot (hax);
       endif
-      this.Parent = hax;
 
       this.Drawn_ = true;
       redraw (this);
@@ -566,6 +568,10 @@ classdef BoxChart < handle
         return;
       endif
       h = this.Handles_;
+      ## A chart cleared from its axes is not drawn again
+      if (! isempty (h) && ! any (ishghandle (h)))
+        return;
+      endif
       for k = 1:numel (h)
         if (ishghandle (h(k)))
           delete (h(k));

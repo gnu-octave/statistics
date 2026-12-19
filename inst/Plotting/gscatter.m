@@ -20,6 +20,7 @@
 ## @deftypefn  {statistics} {} gscatter (@var{x}, @var{y}, @var{g})
 ## @deftypefnx {statistics} {} gscatter (@var{x}, @var{y}, @var{g}, @var{clr}, @var{sym}, @var{siz})
 ## @deftypefnx {statistics} {} gscatter (@dots{}, @var{doleg}, @var{xnam}, @var{ynam})
+## @deftypefnx {statistics} {} gscatter (@var{ax}, @dots{})
 ## @deftypefnx {statistics} {@var{h} =} gscatter (@dots{})
 ##
 ## Draw a scatter plot with grouped data.
@@ -60,6 +61,9 @@
 ## is a character array, the name for the y axis.
 ## @end itemize
 ##
+## @code{gscatter (@var{ax}, @dots{})} plots into the axes @var{ax} instead of
+## the current axes.
+##
 ## Output @var{h} is an array of graphics handles to the @code{line} object of
 ## each group.
 ##
@@ -69,15 +73,14 @@
 
 function h = gscatter (varargin)
   ## optional axes handle
-  if (isaxes (varargin{1}))
+  if (nargin > 0 && isaxes (varargin{1}))
     ## parameter is an axes handle
     hax = varargin{1};
-    varargin = varargin(2:end);
-    nargin--;
+    varargin(1) = [];
   endif
 
   ## check the input parameters
-  if (nargin < 3)
+  if (numel (varargin) < 3)
     print_usage ();
   endif
 
@@ -159,7 +162,7 @@ function h = gscatter (varargin)
   y_nam = mygetname(varargin{2}); # but it does not work
 
   ## parameters are all in fixed positions
-  for i = 4 : nargin
+  for i = 4 : numel (varargin)
     switch (i)
       case 4
         ## colours
@@ -206,14 +209,15 @@ function h = gscatter (varargin)
 
 
   ## scatter plot with grouping
-  if (! exist ('hax', 'var'))
-    hax = gca ();
+  if (exist ('hax', 'var'))
+    hax = newplot (hax);
+  else
+    hax = newplot ();
   endif
 
   ## return value
   h = [];
 
-  hold on;
   for i = 1 : g_len
     idcs = find (g == i);
     h(i) = line (hax, x(idcs), y(idcs), 'linestyle', 'none', ...
@@ -224,11 +228,10 @@ function h = gscatter (varargin)
       g_names = num2str (g_names);
     endif
     warning ("off", 'Octave:legend:unimplemented-location', 'local');
-    legend (hax, g_names, 'location', 'best');
+    legend (hax, h(:), cellstr (g_names), 'location', 'best');
   endif
   xlabel (hax, x_nam);
   ylabel (hax, y_nam);
-  hold off;
 endfunction
 
 
@@ -250,6 +253,63 @@ endfunction
 %!   cidcs = kmeans (X, 3, 'Replicates', 5);
 %!   gscatter (X(:,1), X(:,2), cidcs, [.75 .75 0; 0 .75 .75; .75 0 .75], 'os^');
 %!   title ('Fisher''s iris data');
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a second call replaces the first
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   gscatter (1:3, 1:3, [1, 2, 3]);
+%!   h = gscatter (1:3, 1:3, [1, 2, 2]);
+%!   assert_equal (sort (get (gca (), 'children')), sort (h(:)));
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # hold on keeps the first plot
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   h1 = gscatter (1:3, 1:3, [1, 2, 3]);
+%!   hold on
+%!   h2 = gscatter (1:3, 1:3, [1, 2, 2]);
+%!   assert_equal (sort (get (gca (), 'children')), sort ([h1(:); h2(:)]));
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # hold stays on
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   hold on
+%!   gscatter (1:3, 1:3, [1, 2, 3]);
+%!   assert_equal (ishold (), true);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # the legend names the groups and not a plot that is held
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   plot (1:3);
+%!   hold on
+%!   h = gscatter (1:3, 1:3, [4, 5, 5]);
+%!   assert_equal (get (legend (), 'string')(:), {'4'; '5'});
+%!   assert_equal (get (h(:), 'displayname'), {'4'; '5'});
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a given axes is cleared and the others are left alone
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   ax = subplot (1, 2, 1);
+%!   plot (ax, 1:3);
+%!   other = subplot (1, 2, 2);
+%!   p = plot (other, 1:3);
+%!   h = gscatter (ax, 1:3, 1:3, [1, 2, 3]);
+%!   assert_equal (sort (get (ax, 'children')), sort (h(:)));
+%!   assert_equal (get (other, 'children'), p);
 %! unwind_protect_cleanup
 %!   close (hf);
 %! end_unwind_protect

@@ -82,27 +82,24 @@ function varargout = boxchart (varargin)
     [lev, ~, idx] = unique (cgroup(:));
     n = numel (lev);
     co = bcColorOrder (ax);
-    for k = 1:n
-      take = (idx == k);
-      sub = spec;
-      sub.YData = spec.YData(take);
-      if (! isempty (spec.XData))
-        sub.XData = spec.XData(take);
+    ## Octave's classdef has no 'empty', so the array is grown by assigning
+    ## its first element rather than preallocated
+    b = stats.chart.BoxChart (ax, bcGroupSpec (spec, idx == 1), ...
+                              [bcGroupColor(co, 1), args]);
+    ## The other groups are added to the axes the first of them settled on
+    ax = b.Parent;
+    held = ishold (ax);
+    hold (ax, 'on');
+    unwind_protect
+      for k = 2:n
+        b(k) = stats.chart.BoxChart (ax, bcGroupSpec (spec, idx == k), ...
+                                     [bcGroupColor(co, k), args]);
+      endfor
+    unwind_protect_cleanup
+      if (! held)
+        hold (ax, 'off');
       endif
-      col = co(mod (k - 1, rows (co)) + 1, :);
-      kargs = [{'BoxFaceColor', col, 'BoxEdgeColor', col, ...
-                'BoxMedianLineColor', col, 'WhiskerLineColor', col, ...
-                'MarkerColor', col}, args];
-      ## Octave's classdef has no 'empty', so the array is grown by assigning
-      ## its first element rather than preallocated
-      if (k == 1)
-        b = stats.chart.BoxChart (ax, sub, kargs);
-        ## Every group draws into the axes the first of them settled on
-        ax = b.Parent;
-      else
-        b(k) = stats.chart.BoxChart (ax, sub, kargs);
-      endif
-    endfor
+    end_unwind_protect
   endif
 
   ## The chart is handed back only where it was asked for, so a call made
@@ -211,7 +208,28 @@ function [spec, args] = bcParseVectors (in, spec)
 
 endfunction
 
+## The share of the observations one colour group holds.
+function spec = bcGroupSpec (spec, take)
+
+  spec.YData = spec.YData(take);
+  if (! isempty (spec.XData))
+    spec.XData = spec.XData(take);
+  endif
+
+endfunction
+
+## The name-value pairs giving a chart the colour of its group.
+function args = bcGroupColor (co, k)
+
+  col = co(mod (k - 1, rows (co)) + 1, :);
+  args = {'BoxFaceColor', col, 'BoxEdgeColor', col, ...
+          'BoxMedianLineColor', col, 'WhiskerLineColor', col, ...
+          'MarkerColor', col};
+
+endfunction
+
 ## The colour order the chart will draw with, without making an axes for it.
+## An axes about to be cleared goes back to the default order.
 function co = bcColorOrder (ax)
 
   if (isempty (ax))
@@ -220,7 +238,7 @@ function co = bcColorOrder (ax)
       ax = get (hf, 'currentaxes');
     endif
   endif
-  if (isempty (ax))
+  if (isempty (ax) || strcmp (get (ax, 'NextPlot'), 'replace'))
     co = get (0, 'defaultaxescolororder');
   else
     co = get (ax, 'ColorOrder');
@@ -394,6 +412,99 @@ endfunction
 %!   b.Orientation = 'horizontal';
 %!   assert_equal (b.Orientation, 'horizontal');
 %!   assert_equal (numel (get (gca (), 'children')), before);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a second call replaces the first
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   boxchart (bcY);
+%!   boxchart (bcY);
+%!   assert_equal (numel (findobj (gca (), 'type', 'patch')), 1);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # hold on keeps the first plot
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   boxchart (bcY);
+%!   hold on
+%!   boxchart (bcY);
+%!   assert_equal (numel (findobj (gca (), 'type', 'patch')), 2);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a second call with color groups replaces the first
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   boxchart (bcY, 'GroupByColor', bcC);
+%!   boxchart (bcY, 'GroupByColor', bcC);
+%!   assert_equal (numel (findobj (gca (), 'type', 'patch')), 2);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # color groups leave hold off
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   boxchart (bcY, 'GroupByColor', bcC);
+%!   assert_equal (ishold (), false);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # color groups leave hold on
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   hold on
+%!   boxchart (bcY, 'GroupByColor', bcC);
+%!   assert_equal (ishold (), true);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a replaced chart is not drawn again when it is changed
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   b = boxchart (bcY);
+%!   boxchart (bcY);
+%!   b.BoxWidth = 0.2;
+%!   assert_equal (numel (findobj (gca (), 'type', 'patch')), 1);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a held axes keeps its color order
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   set (gca (), 'ColorOrder', [1, 0, 0; 0, 1, 0]);
+%!   hold on
+%!   b = boxchart (bcY, 'GroupByColor', bcC);
+%!   assert_equal (b(1).BoxFaceColor, [1, 0, 0]);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a cleared axes goes back to the default color order
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   set (gca (), 'ColorOrder', [1, 0, 0; 0, 1, 0]);
+%!   b = boxchart (bcY, 'GroupByColor', bcC);
+%!   co = get (0, 'defaultaxescolororder');
+%!   assert_equal (b(1).BoxFaceColor, co(1,:));
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a rejected value leaves the previous plot alone
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   p = plot (1:3);
+%!   fail ("boxchart (bcY, 'BoxWidth', -1)", 'must be a positive scalar');
+%!   assert_equal (get (gca (), 'children'), p);
 %! unwind_protect_cleanup
 %!   close (hf);
 %! end_unwind_protect

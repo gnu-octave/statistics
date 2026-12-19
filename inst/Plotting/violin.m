@@ -74,10 +74,10 @@
 ## Example:
 ##
 ## @example
-## title ("Grade 3 heights");
-## axis ([0,3]);
-## set (gca, "xtick", 1:2, "xticklabel", @{"girls"; "boys"@});
 ## h = violin (@{randn(100,1)*5+140, randn(130,1)*8+135@}, "Nbins", 10);
+## title ("Grade 3 heights");
+## xlim ([0, 3]);
+## set (gca, "xtick", 1:2, "xticklabel", @{"girls"; "boys"@});
 ## set (h.violin, "linewidth", 2)
 ## @end example
 ##
@@ -164,13 +164,6 @@ function h = violin (ax, varargin)
   endif
   x = cellfun (@double, x, 'UniformOutput', false);
 
-  ## Only now claim an axis.  gca creates a figure when there is none, so
-  ## doing it before the checks above left a rejected call -- violin ([]),
-  ## violin (5), violin ('abc') -- with an empty figure open behind the error.
-  if (! ax_given)
-    ax = gca ();
-  endif
-
   try
     [nb, c, sf, r0, width] = to_cell (nb, c, sf, r0, width, Nc);
   catch err
@@ -192,15 +185,23 @@ function h = violin (ax, varargin)
   Nc    = 1:numel (px);
   Ncc   = mat2cell (Nc, 1, ones (1, Nc(end)));
 
+  ## Clear the axes unless hold is on.  This comes after every check, so a
+  ## rejected call neither opens a figure nor clears one.
+  if (ax_given)
+    ax = newplot (ax);
+  else
+    ax = newplot ();
+  endif
+
   ## get hold state
-  old_hold = ishold ();
+  old_hold = ishold (ax);
 
   ## Draw plain violins
   tmp      = cellfun (@(x,y,n,u, w)patch (ax, (w * x + n)(:), y(:) ,u'), ...
                         px, py, Ncc, c, width);
   h.violin = tmp;
 
-  hold on
+  hold (ax, 'on');
   ## Overlay mean value
   tmp    = cellfun (@(z,y)plot (ax, z, y,'.k', 'markersize', 6), Ncc, mx);
   h.mean = tmp;
@@ -222,8 +223,6 @@ function h = violin (ax, varargin)
   tmp        = cellfun (@vertcat, tmp, tmp2, 'unif', 0);
   h.quartile = cell2mat (tmp);
 
-  hold off
-
   ## Rotate the plot if it is horizontal
   if (is_horiz)
     structfun (@swap_axes, h);
@@ -237,8 +236,8 @@ function h = violin (ax, varargin)
   endif
 
   ## restore hold state
-  if (old_hold)
-    hold on
+  if (! old_hold)
+    hold (ax, 'off');
   endif
 endfunction
 
@@ -341,15 +340,15 @@ endfunction
 %! clf
 %! data = {randn(100,1)*5+140, randn(130,1)*8+135};
 %! subplot (1,2,1)
+%! violin (data, 'Nbins', 10);
 %! title ('Grade 3 heights - vertical');
 %! set (gca, 'xtick', 1:2, 'xticklabel', {'girls'; 'boys'});
-%! violin (data, 'Nbins', 10);
 %! axis tight
 %!
 %! subplot (1,2,2)
+%! violin (data, 'horizontal', 'Nbins', 10);
 %! title ('Grade 3 heights - horizontal');
 %! set (gca, 'ytick', 1:2, 'yticklabel', {'girls'; 'boys'});
-%! violin (data, 'horizontal', 'Nbins', 10);
 %! axis tight
 
 %!demo
@@ -438,6 +437,56 @@ endfunction
 %!   data = repmat (exprnd (0.1, 500,1), 1, 4);
 %!   violin (data, 'width', linspace (0.1,0.5,4));
 %!   axis ([0 5 0 max(data(:))])
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a second call replaces the first
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   violin ([1, 2, 3, 4]);
+%!   violin ([1, 2, 3, 5]);
+%!   assert_equal (numel (findobj (gca (), 'type', 'patch')), 1);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # hold on keeps the first plot
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   violin ([1, 2, 3, 4]);
+%!   hold on
+%!   violin ([1, 2, 3, 5]);
+%!   assert_equal (numel (findobj (gca (), 'type', 'patch')), 2);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # hold stays on
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   hold on
+%!   violin ([1, 2, 3, 4]);
+%!   assert_equal (ishold (), true);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # hold stays off
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   violin ([1, 2, 3, 4]);
+%!   assert_equal (ishold (), false);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a rejected call leaves the previous plot alone
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   p = plot (1:3);
+%!   fail ("violin (magic (4), 'Nbins', [5, 6])", 'wrong size of Nbins');
+%!   assert_equal (get (gca (), 'children'), p);
 %! unwind_protect_cleanup
 %!   close (hf);
 %! end_unwind_protect

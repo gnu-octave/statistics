@@ -157,6 +157,10 @@ function [H, T, perm] = dendrogram (tree, varargin)
     endwhile
   endif
 
+  if (! any (strcmp (orientation, {'top', 'bottom', 'left', 'right'})))
+    error ("dendrogram: invalid orientation '%s'.", orientation);
+  endif
+
   ## MATLAB compatibility:
   ## P <= 0 to plot all leaves
   if (P < 1)
@@ -257,24 +261,24 @@ function [H, T, perm] = dendrogram (tree, varargin)
     endfor
   endfor
 
+  ## Clear the axes unless hold is on
+  ax = newplot ();
+
   ## plot stuff
   if (strcmp (orientation, 'top'))
-    H = line (x(:, 1:2)', x(:, 3:4)', 'color', 'blue');
-    set (gca, 'xticklabel', perm, 'xtick', xticks);
+    H = line (ax, x(:, 1:2)', x(:, 3:4)', 'color', 'blue');
+    set (ax, 'xticklabel', perm, 'xtick', xticks);
   elseif (strcmp (orientation, 'bottom'))
-    H = line (x(:, 1:2)', x(:, 3:4)', 'color', 'blue');
-    set (gca, 'xticklabel', perm, 'xtick', xticks, 'xaxislocation', 'top');
-    axis ('ij');
+    H = line (ax, x(:, 1:2)', x(:, 3:4)', 'color', 'blue');
+    set (ax, 'xticklabel', perm, 'xtick', xticks, 'xaxislocation', 'top');
+    axis (ax, 'ij');
   elseif (strcmp (orientation, 'left'))
-    H = line (x(:, 3:4)', x(:, 1:2)', 'color', 'blue');
-    set (gca, 'yticklabel', perm, 'ytick', xticks, 'xdir', 'reverse',...
+    H = line (ax, x(:, 3:4)', x(:, 1:2)', 'color', 'blue');
+    set (ax, 'yticklabel', perm, 'ytick', xticks, 'xdir', 'reverse',...
          'yaxislocation', 'right');
-  elseif (strcmp (orientation, 'right'))
-    H = line (x(:, 3:4)', x(:, 1:2)', 'color', 'blue');
-    set (gca, 'yticklabel', perm, 'ytick', xticks);
   else
-    close (H);
-    error ("dendrogram: invalid orientation '%s'", orientation);
+    H = line (ax, x(:, 3:4)', x(:, 1:2)', 'color', 'blue');
+    set (ax, 'yticklabel', perm, 'ytick', xticks);
   endif
 
   ## labels
@@ -290,9 +294,9 @@ function [H, T, perm] = dendrogram (tree, varargin)
 
     switch (orientation)
       case {'top', 'bottom'}
-        xticklabels (csCurrent);
+        xticklabels (ax, csCurrent);
       case {'left', 'right'}
-        yticklabels (csCurrent);
+        yticklabels (ax, csCurrent);
     endswitch
   endif
 
@@ -363,11 +367,11 @@ endfunction
 %! D = pdist (X);
 %! y = linkage (D, 'average');
 %! subplot (2, 1, 1);
-%! title ('original tree');
 %! dendrogram (y, 0);
+%! title ('original tree');
 %! subplot (2, 1, 2);
-%! title ('collapsed tree');
 %! [~, t] = dendrogram (y, 20);
+%! title ('collapsed tree');
 %! find (t == 5)
 
 %!demo
@@ -378,11 +382,11 @@ endfunction
 %! y = linkage (D, 'average');
 %! order = optimalleaforder (y, D);
 %! subplot (2, 1, 1);
-%! title ('original leaf order');
 %! dendrogram (y);
+%! title ('original leaf order');
 %! subplot (2, 1, 2);
-%! title ('optimal leaf order');
 %! dendrogram (y, 'Reorder', order);
+%! title ('optimal leaf order');
 
 %!demo
 %! ## horizontal orientation and labels
@@ -443,10 +447,43 @@ endfunction
 %!   close (hf);
 %! end_unwind_protect
 
+%!test  # a second call replaces the first
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   dendrogram ([1, 2, 1; 3, 4, 2]);
+%!   h = dendrogram ([1, 2, 1]);
+%!   assert_equal (sort (get (gca (), 'children')), sort (h(:)));
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a second call does not keep the orientation of the first
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   dendrogram ([1, 2, 1], 'Orientation', 'left');
+%!   dendrogram ([1, 2, 1]);
+%!   assert_equal (get (gca (), 'xdir'), 'normal');
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # hold on adds to the same axes
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   h1 = dendrogram ([1, 2, 1]);
+%!   ax = gca ();
+%!   hold on
+%!   h2 = dendrogram ([1, 2, 2]);
+%!   assert_equal (sort (get (ax, 'children')), sort ([h1(:); h2(:)]));
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
 ## Test input validation
 %!error dendrogram ();
 %!error <tree must be .*> dendrogram (ones (2, 2), 1);
 %!error <unknown property .*> dendrogram ([1 2 1], 1, 'xxx', 'xxx');
 %!error <reorder.*> dendrogram ([1 2 1], 'Reorder', 'xxx');
 %!error <reorder.*> dendrogram ([1 2 1], 'Reorder', [1 2 3 4]);
-%! fail ('dendrogram ([1 2 1], "Orientation", "north")', 'invalid orientation .*')
+%!error <dendrogram: invalid orientation 'north'.> ...
+%! dendrogram ([1 2 1], 'Orientation', 'north');

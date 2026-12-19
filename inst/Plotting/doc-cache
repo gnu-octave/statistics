@@ -1068,10 +1068,11 @@ gscatter
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1532
+# length: 1635
 statistics: gscatter (x, y, g)
 statistics: gscatter (x, y, g, clr, sym, siz)
 statistics: gscatter (..., doleg, xnam, ynam)
+statistics: gscatter (ax, ...)
 statistics: h = gscatter (...)
 Draw a scatter plot with grouped data.
 
@@ -1104,6 +1105,9 @@ or off.
 is a character array, the name for the x axis.
 "ynam"
 is a character array, the name for the y axis.
+
+gscatter (ax, ...) plots into the axes ax instead of
+the current axes.
 
 Output h is an array of graphics handles to the line object of
 each group.
@@ -2008,13 +2012,13 @@ stats.chart.BoxChart.BoxChart
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 488
+# length: 519
 stats.chart.BoxChart: obj = stats.chart.BoxChart (hax, spec, args)
 Create a stats.chart.BoxChart object.
 
 hax is the axes to draw into, or empty for the current axes,
-which is resolved only once every value has been accepted. spec
-is a structure carrying
+which is resolved only once every value has been accepted, and cleared
+unless hold is on. spec is a structure carrying
 the data as boxchart resolved it, with the fields
 XData, YData, SourceTable, XVariable,
 YVariable and XDataMode, and args the
@@ -5802,7 +5806,7 @@ violin
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 2289
+# length: 2290
 statistics: violin (x)
 statistics: h = violin (x)
 statistics: h = violin (..., property, value, ...)
@@ -5851,10 +5855,10 @@ customization of the visualization using set/get functions.
 
 Example:
 
-title ("Grade 3 heights");
-axis ([0,3]);
-set (gca, "xtick", 1:2, "xticklabel", {"girls"; "boys"});
 h = violin ({randn(100,1)*5+140, randn(130,1)*8+135}, "Nbins", 10);
+title ("Grade 3 heights");
+xlim ([0, 3]);
+set (gca, "xtick", 1:2, "xticklabel", {"girls"; "boys"});
 set (h.violin, "linewidth", 2)
 
 See also:
