@@ -1,4 +1,4 @@
-## Copyright (C) 2024 Andreas Bertsatos <abertsatos@biol.uoa.gr>
+## Copyright (C) 2024-2026 Andreas Bertsatos <abertsatos@biol.uoa.gr>
 ##
 ## This file is part of the statistics package for GNU Octave.
 ##
@@ -279,6 +279,14 @@ function [varargout] = bar3h (varargin)
     error ("bar3h: the elements in 'zlabel' must equal the rows in Z.");
   endif
 
+  ## Convert color names to RGB values, the names in VC being paired by color
+  if (iscellstr (color))
+    rgb = [1, 0, 0; 0, 1, 0; 0, 0, 1; 0, 1, 1; ...
+           1, 0, 1; 1, 1, 0; 0, 0, 0; 1, 1, 1];
+    [~, idx] = ismember (lower (color(:)), vc);
+    color = rgb(ceil (idx / 2),:);
+  endif
+
   ## Check COLOR for valid dimensions
   if (isempty (color))
     if (nx == 1)
@@ -304,11 +312,12 @@ function [varargout] = bar3h (varargin)
       cargs = {'FaceVertexCData', fvcd, 'FaceColor', 'flat'};
     elseif (size (color, 1) == 1)
       cargs = {'FaceVertexCData', color, 'FaceColor', 'flat'};
+    else
+      error (strcat ("bar3h: the number of colors must be one or equal the", ...
+                     " columns, the rows, or the elements in Y."));
     endif
   elseif (ischar (color))
     cargs = {'FaceColor', color};
-  elseif (iscellstr (color))
-
   endif
 
   ## Construct a "template" column-bar (8 vertices and 6 faces) centered at
@@ -365,28 +374,40 @@ function [varargout] = bar3h (varargin)
     nx = 1;
   endif
 
-  ## Draw column bars as patches specified by faces/vertices
+  ## Clear the axes unless hold is on
   if (new_axes)
-    ax = gca ();
+    ax = newplot ();
+  else
+    ax = newplot (ax);
   endif
+
+  ## Limits and ticks also cover any plot that is held
+  xlims = [0.5, nx+0.5];
+  zlims = [0.5, nz+0.5];
+  xticks = 1:nx;
+  zticks = 1:nz;
+  if (ishold (ax) && ! isempty (get (ax, 'Children')))
+    old = [get(ax, 'XLim'); get(ax, 'ZLim')];
+    xlims = [min(xlims(1), old(1,1)), max(xlims(2), old(1,2))];
+    zlims = [min(zlims(1), old(2,1)), max(zlims(2), old(2,2))];
+    xticks = union (xticks, get (ax, 'XTick'));
+    zticks = union (zticks, get (ax, 'ZTick'));
+  endif
+
+  ## Draw column bars as patches specified by faces/vertices
   p = patch ('Faces', F, 'Vertices', V, 'EdgeColor', 'k', 'Parent', ax, cargs{:});
 
   ## Set view port and axes
   view (ax, 3);
   grid (ax, 'on');
-  axis tight;
-  xlim ([0.5, nx+0.5]);
-  zlim ([0.5, nz+0.5]);
-  set (ax, 'XTick', 1:nx, 'ZTick', 1:nz, 'Box', 'off', 'YDir', 'reverse');
+  axis (ax, 'tight');
+  set (ax, 'XLim', xlims, 'ZLim', zlims, 'XTick', xticks, ...
+           'ZTick', zticks, 'Box', 'off', 'YDir', 'reverse');
 
   ## Fix aspect ratio so that bars appear square when rotating the bar plot
-  if (nx > nz)
-    set (ax, 'PlotBoxAspectRatio', [1, (sqrt(5)-1)/2, nz/nx]);
-  elseif (nx < nz)
-    set (ax, 'PlotBoxAspectRatio', [nx/nz, (sqrt(5)-1)/2, 1]);
-  else
-    set (ax, 'PlotBoxAspectRatio', [1, (sqrt(5)-1)/2, 1]);
-  endif
+  ratio = [diff(xlims), diff(zlims)];
+  ratio = ratio / max (ratio);
+  set (ax, 'PlotBoxAspectRatio', [ratio(1), (sqrt(5)-1)/2, ratio(2)]);
 
   ## Add tick labels in axes (if requested)
   if (! isempty (xlabel))
@@ -443,6 +464,123 @@ endfunction
 %! y = [19, 30, 21, 30; 40, 16, 32, 12];
 %! b = bar3h (y, 0.5, 'stacked');
 
+## Test plotting
+%!test  # a second call replaces the first
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   bar3h (magic (4));
+%!   p = bar3h ([1, 2; 3, 4]);
+%!   assert_equal (get (gca (), 'Children'), p);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a second call does not keep the tick labels of the first
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   bar3h ([1, 2; 3, 4], 'xlabel', {'A', 'B'});
+%!   bar3h ([1, 2; 3, 4]);
+%!   assert_equal (get (gca (), 'XTickLabel'), {'1'; '2'});
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # hold on keeps the first plot
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   hold on
+%!   p1 = bar3h (magic (4));
+%!   p2 = bar3h ([1, 2; 3, 4]);
+%!   assert_equal (get (gca (), 'Children'), [p2; p1]);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # limits cover both plots when hold is on
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   bar3h (magic (4));
+%!   hold on
+%!   bar3h ([1, 2; 3, 4]);
+%!   assert_equal (get (gca (), 'XLim'), [0.5, 4.5]);
+%!   assert_equal (get (gca (), 'ZLim'), [0.5, 4.5]);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # ticks cover both plots when hold is on
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   bar3h (magic (4));
+%!   hold on
+%!   bar3h ([1, 2; 3, 4]);
+%!   assert_equal (get (gca (), 'XTick'), 1:4);
+%!   assert_equal (get (gca (), 'ZTick'), 1:4);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # an empty held axes does not widen the limits
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   hold on
+%!   bar3h (magic (4));
+%!   assert_equal (get (gca (), 'XLim'), [0.5, 4.5]);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # limits are set in the given axes
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   ax = subplot (1, 2, 1);
+%!   subplot (1, 2, 2);
+%!   bar3h (ax, magic (4));
+%!   assert_equal (get (ax, 'XLim'), [0.5, 4.5]);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # other axes keep their limits
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   ax = subplot (1, 2, 1);
+%!   other = subplot (1, 2, 2);
+%!   bar3h (ax, magic (4));
+%!   assert_equal (get (other, 'XLim'), [0, 1]);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a cellstr with one color per column
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   p = bar3h (ones (3, 2), {'r', 'blue'});
+%!   C = [repmat([1, 0, 0], 18, 1); repmat([0, 0, 1], 18, 1)];
+%!   assert_equal (get (p, 'FaceVertexCData'), C);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a cellstr with one color per row
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   p = bar3h (ones (2, 3), 'color', {'G', 'k'});
+%!   C = repmat ([repmat([0, 1, 0], 6, 1); zeros(6, 3)], 3, 1);
+%!   assert_equal (get (p, 'FaceVertexCData'), C);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # a cellstr with a single color
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   p = bar3h (ones (2, 3), {'cyan'});
+%!   assert_equal (get (p, 'FaceVertexCData'), [0, 1, 1]);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
 ## Test input validation
 %!error <bar3h: Z must be numeric.> bar3h ('A')
 %!error <bar3h: Z must be numeric.> bar3h ({2,3,4,5})
@@ -481,3 +619,7 @@ endfunction
 %! bar3h (ones (5), 'xlabel', {'A', 'B', 'C'})
 %!error <bar3h: the elements in 'zlabel' must equal the rows in Z.> ...
 %! bar3h (ones (5), 'zlabel', {'A', 'B', 'C'})
+%!error <bar3h: the number of colors must be one or equal the columns, the rows, or the elements in Y.> ...
+%! bar3h (ones (5), {'r', 'k', 'c'})
+%!error <bar3h: the number of colors must be one or equal the columns, the rows, or the elements in Y.> ...
+%! bar3h (ones (5), 'color', ones (3))
