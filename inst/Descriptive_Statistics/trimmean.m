@@ -1,5 +1,5 @@
 ## Copyright (C) 2001 Paul Kienzle <pkienzle@users.sf.net>
-## Copyright (C) 2023 Andreas Bertsatos <abertsatos@biol.uoa.gr>
+## Copyright (C) 2023-2026 Andreas Bertsatos <abertsatos@biol.uoa.gr>
 ##
 ## This file is part of the statistics package for GNU Octave.
 ##
@@ -109,7 +109,7 @@ function m = trimmean (x, p, varargin)
     if (ischar (varargin{1}) && ! strcmpi (varargin{1}, 'all'))
       flag = varargin{1};
       dim = [];
-    elseif (isnumeric (varargin{1}) || strcmpi (varargin{1}, 'all'))
+    else
       flag = [];
       dim = varargin{1};
     endif
@@ -122,31 +122,33 @@ function m = trimmean (x, p, varargin)
   szx = size (x);
   ndx = ndims (x);
 
+  ## Check FLAG
+  if ((isnumeric (flag) || ischar (flag)) && isempty (flag))
+    flag = 'round';
+  endif
+  if (! (ischar (flag) && isrow (flag) &&
+         any (strcmpi (flag, {'round', 'floor', 'weighted'}))))
+    error ("trimmean: invalid FLAG argument.");
+  endif
+
   ## Handle special case X = [] when DIM is not specified
-  if (isempty (dim) && isequal (szx, [0, 0]))
+  if (isnumeric (dim) && isempty (dim) && isequal (szx, [0, 0]))
     m = NaN (class (x));
     return
   endif
 
-  ## Check FLAG
-  if (isempty (flag))
-    flag = 'round';
-  endif
-  if (! any (strcmpi (flag, {'round', 'floor', 'weighted'})))
-    error ("trimmean: invalid FLAG argument.");
-  endif
-
   ## Check DIM
-  if (isempty (dim))
+  if (isnumeric (dim) && isempty (dim))
     (dim = find (szx != 1, 1)) || (dim = 1);
   endif
-  if (strcmpi (dim, 'all'))
+  if (ischar (dim) && strcmpi (dim, 'all'))
     x = x(:);
     dim = 1;
     szx = size (x);
     ndx = 2;
   endif
-  if (! (isvector (dim) && all (dim > 0) && all (rem (dim, 1) == 0)))
+  if (! (isnumeric (dim) && isreal (dim) && isvector (dim) &&
+         all (isfinite (dim)) && all (dim > 0) && all (fix (dim) == dim)))
     error ("trimmean: DIM must be a positive integer scalar or vector.");
   endif
   vecdim_flag = false;
@@ -382,6 +384,14 @@ endfunction
 %!assert_equal (trimmean ([], 10, 'weighted', 2), zeros (0, 1))
 %!assert_equal (trimmean (single ([]), 10, 1), zeros (1, 0, 'single'))
 
+## Test empty FLAG and DIM arguments
+%!assert_equal (trimmean ([1 2 3 4], 10, ''), 2.5)
+%!assert_equal (trimmean ([1 2 3 4], 10, '', 2), 2.5)
+%!assert_equal (trimmean ([1 2 3 4], 10, [], 2), 2.5)
+%!assert_equal (trimmean ([1 2 3 4], 10, []), 2.5)
+%!assert_equal (trimmean ([1 2 3 4], 10, 'weighted', []), 2.5)
+%!assert_equal (trimmean ([], 10, ''), NaN)
+
 ## Test single X
 %!assert_equal (trimmean (single ([1 2; 3 4]), 10, 3), single ([1 2; 3 4]))
 
@@ -410,11 +420,39 @@ endfunction
 %! trimmean ([1 2 3 4], 10 + 2i)
 %!error<trimmean: invalid FLAG argument.> trimmean ([1 2 3 4], 10, 'flag')
 %!error<trimmean: invalid FLAG argument.> trimmean ([1 2 3 4], 10, 'flag', 1)
+%!error<trimmean: invalid FLAG argument.> trimmean ([], 10, 'flag')
+%!error<trimmean: invalid FLAG argument.> ...
+%! trimmean ([1; 2; 3; 4], 10, {'weighted'}, 1)
+%!error<trimmean: invalid FLAG argument.> trimmean ([1 2 3 4], 10, {}, 1)
 %!error<trimmean: DIM must be a positive integer scalar or vector.> ...
 %! trimmean ([1 2 3 4], 10, -1)
 %!error<trimmean: DIM must be a positive integer scalar or vector.> ...
 %! trimmean ([1 2 3 4], 10, 'floor', -1)
 %!error<trimmean: DIM must be a positive integer scalar or vector.> ...
 %! trimmean (reshape (1:40, [5, 4, 2]), 10, [-1, 2])
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([1 2 3 4], 10, true)
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([1 2 3 4], 10, 'weighted', true)
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([1 2 3 4], 10, {1})
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([1 2 3 4], 10, {})
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([1 2 3 4], 10, 'weighted', {})
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([1 2 3 4], 10, 'weighted', '')
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([1 2 3 4], 10, 'weighted', 'foo')
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([1 2 3 4], 10, 'weighted', {1})
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([1 2 3 4], 10, 1i)
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([1 2 3 4], 10, [1, 1i])
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([], 10, true)
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([], 10, {})
 %!error<trimmean: VECDIM must contain non-repeating positive integers.> ...
 %! trimmean (reshape (1:40, [5, 4, 2]), 10, [1, 2, 2])
