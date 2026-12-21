@@ -161,6 +161,9 @@ function D = pdist (X, varargin)
     endif
     num_pairs = N * (N - 1) / 2;
     D = zeros (1, num_pairs);
+    if (isa (D2, 'single'))
+      D = single (D);
+    endif
     id_beg = 1;
     for r = 1:Xrows
       id_end = id_beg + (N - r) - 1;
@@ -455,6 +458,16 @@ endfunction
 %! assert_equal (pdist (X, 'fasteuclidean'), [5, 3, NaN, 4, NaN, NaN]);
 %! assert_equal (pdist (X, 'fastsquaredeuclidean'), ...
 %!               [25, 9, NaN, 16, NaN, NaN]);
+%!test
+%! ## The result is single when the distance function returns single
+%! metric = @(a, b) sum (abs (a - b), 2);
+%! X = [1, 2; 3, 4; 7, 6];
+%! assert_equal (pdist (single (X), metric), single ([4, 10, 6]));
+%! assert_equal (pdist (X, @(a, b) single (metric (a, b))), ...
+%!               single ([4, 10, 6]));
+%!test
+%! metric = @(a, b) double (sum (abs (a - b), 2));
+%! assert_equal (pdist (single ([1; 3; 7]), metric), [2, 6, 4]);
 
 %!test
 %! ## A Minkowski exponent of Inf is the Chebyshev distance, as in MATLAB
