@@ -554,6 +554,9 @@ function [A, idx_out] = fillmissing (A, varargin)
   endif
   ## Remove endgap_locs from missing_locs to avoid double processing.
   missing_locs(endgap_locs) = false;
+  ## Every missing element, whether filled or not.  MaxGap below may leave
+  ## gaps unfilled, and their elements are no data to interpolate from.
+  all_missing_locs = missing_locs | endgap_locs;
 
   ## Remove elements from missing and end location arrays if maxgap is specified.
   if (! isempty (maxgap))
@@ -591,7 +594,7 @@ function [A, idx_out] = fillmissing (A, varargin)
       ## If any are all missing, remove for any value of maxgap.
       endgap_locs &= ! prod (endgap_locs, 1);
 
-      if ((sz_A_dim < 3) && (abs (samplepoints(2) - samplepoints(1)) > maxgap))
+      if ((sz_A_dim == 2) && (abs (samplepoints(2) - samplepoints(1)) > maxgap))
         ## Shortcut - all missings are ends and exceed maxgap.
           endgap_locs(:) = false;
       else
@@ -602,16 +605,19 @@ function [A, idx_out] = fillmissing (A, varargin)
         nextvals =  sum (cumprod (endgap_locs,1)) + 1;
 
         ## Compare diff between values at those points and at base with maxgap.
-        ends_to_remove = abs (samplepoints(nextvals) - samplepoints(1)) ...
-                             > maxgap;
+        ## Indexing the column of samplepoints with the row of nextvals gives
+        ## a column, so shape it as nextvals, one value for each column of A.
+        ends_to_remove = abs (reshape (samplepoints(nextvals), size (nextvals))
+                              - samplepoints(1)) > maxgap;
 
         ## Remove any with gap>maxgap.
         endgap_locs((cumprod (endgap_locs,1)) & ends_to_remove) = false;
 
         ## Flip, repeat for back endgaps, then unflip and remove.
         nextvals =  sum (cumprod (endgap_locs(dim_idx_flip{:}),1)) + 1;
-        ends_to_remove = abs (samplepoints(end:-1:1)(nextvals) ...
-                                  - samplepoints(end)) > maxgap;
+        ends_to_remove = abs (reshape (samplepoints(end:-1:1)(nextvals),
+                                       size (nextvals))
+                              - samplepoints(end)) > maxgap;
         endgap_locs((cumprod (...
            endgap_locs(dim_idx_flip{:}), 1)(dim_idx_flip{:})) & ...
                 ends_to_remove) = false;
@@ -745,13 +751,13 @@ function [A, idx_out] = fillmissing (A, varargin)
                                                                    cols_to_use);
 
           fill_vals(interp_vals) = other_interpolants (A(:, interp_cols),
-                  missing_locs(:, interp_cols), endgap_locs(:, interp_cols), ...
-                          method, samplepoints);
+                  missing_locs(:, interp_cols), ...
+                  all_missing_locs(:, interp_cols), method, samplepoints);
 
         else
           fill_vals = other_interpolants (A(:, cols_to_use),
-                  missing_locs(:, cols_to_use), endgap_locs(:, cols_to_use), ...
-                          method, samplepoints);
+                  missing_locs(:, cols_to_use), ...
+                  all_missing_locs(:, cols_to_use), method, samplepoints);
         endif
 
         if (idx_flag)
@@ -1192,9 +1198,9 @@ function [A, idx_out] = fillmissing (A, varargin)
 
             case 'linear'
               ## Endgaps not guaranteed to have enough points to interpolate.
-              cols_to_use = (sum (! (missing_locs | endgap_locs), 1) > 1) ...
+              cols_to_use = (sum (! all_missing_locs, 1) > 1) ...
                                & any (endgap_locs, 1);
-              interp_locs = ! (missing_locs | endgap_locs) & cols_to_use;
+              interp_locs = ! all_missing_locs & cols_to_use;
               endgap_locs &= cols_to_use;
 
               if (any (endgap_locs(:)))
@@ -1292,7 +1298,7 @@ function [A, idx_out] = fillmissing (A, varargin)
             case {'spline', 'pchip', 'makima'}
               ## endgap_locs not guaranteed to have 2 points.
               ## Need to ignore columns with < 2 values, or with nothing to do.
-              cols_to_use = (sum (! (endgap_locs | missing_locs), 1) > 1) ...
+              cols_to_use = (sum (! all_missing_locs, 1) > 1) ...
                                & any (endgap_locs, 1);
               ## Trim out unused cols from endgap_locs.
               endgap_locs &= cols_to_use;
@@ -1314,14 +1320,15 @@ function [A, idx_out] = fillmissing (A, varargin)
 
                 fill_vals(interp_vals) = other_interpolants ( ...
                               A(:, interp_cols),endgap_locs(:, interp_cols), ...
-                                missing_locs(:, interp_cols), endgap_method, ...
-                                  samplepoints);
+                                all_missing_locs(:, interp_cols), ...
+                                endgap_method, samplepoints);
 
               else
 
                 fill_vals = other_interpolants (
                    A(:, cols_to_use), endgap_locs(:, cols_to_use), ...
-                     missing_locs(:, cols_to_use), endgap_method, samplepoints);
+                     all_missing_locs(:, cols_to_use), endgap_method, ...
+                     samplepoints);
               endif
           endswitch
         endif
@@ -2099,6 +2106,43 @@ endfunction
 %!assert_equal (fillmissing ([1, NaN, 3, NaN, 5]', 'constant', 0, 'maxgap', 2, 'samplepoints', [0, 1, 2, 3, 5]), [1, 0, 3, NaN, 5]')
 %!assert_equal (fillmissing ([1, NaN, 3, NaN, 5], 'constant', 0, 'maxgap', 2, 'samplepoints', [0, 2, 3, 4, 5]), [1, NaN, 3, 0, 5])
 %!assert_equal (fillmissing ([1, NaN, 3, NaN, 5; 1, NaN, 3, NaN, 5], 'constant', 0, 2, 'maxgap', 2, 'samplepoints', [0, 2, 3, 4, 5]), [1, NaN, 3, 0, 5; 1, NaN, 3, 0, 5])
+
+## MaxGap on matrices with end gaps
+%!assert_equal (fillmissing ([NaN, 1; 2, 3; 4, 5], 'linear', 'maxgap', 1), ...
+%!              [0, 1; 2, 3; 4, 5])
+%!assert_equal (fillmissing ([NaN, NaN; 1, 2; 3, 4; 5, NaN], 'nearest', ...
+%!                          'maxgap', 1), [1, 2; 1, 2; 3, 4; 5, 4])
+%!test
+%! x = [NaN, NaN, NaN; NaN, 1, 2; 3, 4, 5; 6, NaN, NaN; 7, 8, NaN];
+%! y = [NaN, -2, -1; NaN, 1, 2; 3, 4, 5; 6, NaN, NaN; 7, 8, NaN];
+%! [A, TF] = fillmissing (x, 'linear', 'maxgap', 1);
+%! assert_equal (A, y);
+%! assert_equal (TF, logical ([0, 1, 1; 0, 0, 0; 0, 0, 0; 0, 0, 0; 0, 0, 0]));
+## MaxGap along a dimension of length 1
+%!assert_equal (fillmissing ([1, NaN, 3], 'linear', 1, 'maxgap', 1), ...
+%!              [1, NaN, 3])
+%!assert_equal (fillmissing ([1; NaN; 3], 'spline', 2, 'maxgap', 1), ...
+%!              [1; NaN; 3])
+## End gaps are extrapolated from known values, not from a gap left unfilled
+%!test
+%! [A, TF] = fillmissing ([NaN; 1; NaN; 3; NaN], 'linear', 'maxgap', 1);
+%! assert_equal (A, [0; 1; NaN; 3; 4]);
+%! assert_equal (TF, logical ([1; 0; 0; 0; 1]));
+%!assert_equal (fillmissing ([NaN, 1, NaN, 3, NaN, NaN, NaN, 7, NaN, 9, 10], ...
+%!                          'spline', 'maxgap', 2), ...
+%!              [0, 1, 2, 3, NaN, NaN, NaN, 7, 8, 9, 10])
+%!assert_equal (fillmissing ([NaN, 2, NaN, NaN, NaN, NaN, 7], 'linear', ...
+%!                          'maxgap', 1), [1, 2, NaN, NaN, NaN, NaN, 7])
+%!test
+%! x = [NaN, NaN; 1, 2; 3, NaN; NaN, 4; 5, NaN];
+%! A = fillmissing (x, 'linear', 'samplepoints', [0, 1, 3, 4, 7], 'maxgap', 1);
+%! assert_equal (A, [0, 4/3; 1, 2; 3, NaN; NaN, 4; 5, NaN], 8 * eps);
+%!test
+%! ## A column with a single known value has nothing to extrapolate from
+%! x = [NaN, 1; NaN, NaN; 3, 4; NaN, 6; NaN, NaN; NaN, NaN];
+%! [A, TF] = fillmissing (x, 'linear', 'maxgap', 2);
+%! assert_equal (A, [NaN, 1; NaN, 2.5; 3, 4; NaN, 6; NaN, 8; NaN, 10]);
+%! assert_equal (TF(:,1), false (6, 1));
 
 %!test
 %! x = cat (3, [1, 2, NaN; 4, NaN, NaN], [NaN, 2, 3; 4, 5, NaN]);
