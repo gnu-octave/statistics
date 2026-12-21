@@ -23,11 +23,10 @@
 ##
 ## Randomly sample data.
 ##
-## Return @var{k} observations randomly sampled from @var{data}.  @var{data} can
-## be a vector or a matrix of any data.  When @var{data} is a matrix or a
-## n-dimensional array, the samples are the subarrays of size n - 1, taken along
-## the dimension @var{dim}. The default value for @var{dim} is 1, that is the
-## row vectors when sampling a matrix.
+## Return @var{k} observations randomly sampled along dimension @var{dim} of
+## @var{data}.  By default, sample along the first dimension whose size is not
+## 1, or dimension 1 for scalar data.  An explicit dimension beyond those of
+## @var{data} is treated as a singleton dimension.
 ##
 ## Output @var{y} is the returned sampled data. Optional output @var{idcs} is
 ## the vector of the indices to build @var{y} from @var{data}.
@@ -74,7 +73,7 @@ function [y, idcs] = datasample (data, k, varargin)
     error ("datasample: k must be a non-negative integer scalar");
   endif
 
-  dim = 1;
+  dim = [];
   replace = true;
   weights = [];
   if ( nargin > 2 )
@@ -88,7 +87,8 @@ function [y, idcs] = datasample (data, k, varargin)
       pair_index += 1;
 
       ## dim, another positive integer
-      if ((! isscalar (dim)) || (! (floor (dim) == dim)) || (dim <= 0))
+      if (! isscalar (dim) || ! isreal (dim) || ! isfinite (dim)
+          || floor (dim) != dim || dim <= 0)
         error ("datasample: DIM must be a positive integer scalar");
       endif
     endif
@@ -117,11 +117,10 @@ function [y, idcs] = datasample (data, k, varargin)
   endif
 
   ## get the size of the population to sample
-  if (isvector (data))
-    imax = length (data);
-  else
-    imax = size (data, dim);
+  if (isempty (dim))
+    (dim = find (size (data) != 1, 1)) || (dim = 1);
   endif
+  imax = size (data, dim);
 
   if (isempty (weights))
     ## all elements have the same probability of being chosen
@@ -191,36 +190,29 @@ function [y, idcs] = datasample (data, k, varargin)
     endif
   endif
 
-  ## let's get the actual data from the original set
-  if (isvector (data))
-    ## data is a vector
-    y = data(idcs);
-  else
-    vS = size (data);
-
-    if (length (vS) == 2)
-      ## data is a 2-dimensional matrix
-      if (dim == 1)
-        y = data(idcs, :);
-      else
-        y = data(:, idcs);
-      endif
-    else
-      ## data is an n-dimensional matrix
-      s = 'y = data(';
-      for iter = 1 : length (vS)
-        if (iter == dim)
-          s = [s 'idcs,'];
-        else
-          s = [s ':,'];
-        endif
-      endfor
-      s = [s ':);'];
-      eval (s);
-    endif
-  endif
+  subs = repmat ({':'}, 1, max (ndims (data), dim));
+  subs{dim} = idcs;
+  y = data(subs{:});
 
 endfunction
+
+%!test
+%! x = [11, 22, 33];
+%! [y, idcs] = datasample (x, 2, 1, 'Weights', 1);
+%! assert_equal (y, [x; x]);
+%! assert_equal (idcs, [1; 1]);
+%! assert_equal (datasample (x, 0, 1), zeros (0, 3));
+%! assert_equal (datasample (x.', 2, 2), [x.', x.']);
+
+%!test
+%! x = reshape (1:12, [2, 3, 2]);
+%! assert_equal (datasample (x, 2, 4), cat (4, x, x));
+%! assert_equal (datasample (x(:,:,1), 2, 3), x(:,:,[1, 1]));
+
+%!test
+%! x = reshape (1:6, [1, 3, 2]);
+%! y = datasample (x, 2, 'Weights', [0, 1, 0]);
+%! assert_equal (y, x(:,[2, 2],:));
 
 ## some tests
 %!error datasample ();
