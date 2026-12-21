@@ -234,6 +234,14 @@ function [D, I] = pdist2 (X, Y, varargin)
 
   ## Handle a function handle (always row-by-row)
   if (is_function_handle (Distance))
+    if (M == 0 || Nrows == 0)
+      if (parcount)
+        M = min (M, K);
+      endif
+      D = I = zeros (M, Nrows);
+      return;
+    endif
+
     ## Check the input output sizes of the user function
     D2 = [];
     try
@@ -648,6 +656,16 @@ endfunction
 %! eucldist = @(v,m) sqrt (sumsq (repmat (v,rows (m),1)-m,2));
 %! [d, i] = pdist2 (x, y, eucldist, 'Smallest', 4);
 %! assert_equal ({D, I}, {d, i});
+%!test
+%! metric = @(a, b) error ('No pairs to pass to the distance function.');
+%! X = [1, 2; 3, 4; 5, 6];
+%! Z = zeros (0, 2);
+%! assert_equal (pdist2 (Z, X, metric), zeros (0, 3));
+%! assert_equal (pdist2 (X, Z, metric), zeros (3, 0));
+%! [D, I] = pdist2 (Z, X, metric, 'Smallest', 1);
+%! assert_equal ({D, I}, {zeros(0, 3), zeros(0, 3)});
+%! [D, I] = pdist2 (X, Z, metric, 'Smallest', 1);
+%! assert_equal ({D, I}, {zeros(1, 0), zeros(1, 0)});
 %!warning<pdist2: matrix is close to singular> ...
 %! pdist2 (xx, xx, 'mahalanobis');
 %!test
