@@ -140,28 +140,7 @@ function D = pdist (X, varargin)
   ## FAST PATH: Optimization for fast Euclidean algorithm
   fast_algs = {'fasteuclidean', 'fastsquaredeuclidean'};
   if (ischar (Distance) && ismember (Distance, fast_algs))
-
-    ## sumsq avoids the temporary memory of X.^2
-    ## D = ||x||^2 + ||x||^2 - 2x.x
-    D = sumsq (X, 2) + sumsq (X, 2).' - 2 * (X * X');
-
-    ## Remove possible numerical negative noise
-    D = max (D, 0);
-
-    if (strcmp (Distance, 'fasteuclidean'))
-      D = sqrt (D);
-    endif
-
-    ## Handle SortOrder (Smallest/Largest) output if requested
-    if (nargout > 1 || parcount)
-      ## This finds K nearest X's for each Y.
-      [D, I] = sort (D, 1, SortOrder);
-
-      K = min (size (D, 1), K);
-      D = D(1:K, :);
-      I = I(1:K, :);
-    endif
-
+    D = vec (tril (pdist2 (X, X, Distance), -1, 'pack'), 2);
     return;
   endif
 
@@ -470,6 +449,12 @@ endfunction
 %!assert_equal (pdist (x, 'hamming'), [1, 1, 2/3, 1, 1, 1]);
 %!assert_equal (pdist (x, 'jaccard'), [1, 1, 2/3, 1, 1, 1]);
 %!assert_equal (pdist (x, 'chebychev'), [3, 6, 2, 3, 5, 8]);
+
+%!test
+%! X = [0, 0; 3, 4; 3, 0; NaN, 2];
+%! assert_equal (pdist (X, 'fasteuclidean'), [5, 3, NaN, 4, NaN, NaN]);
+%! assert_equal (pdist (X, 'fastsquaredeuclidean'), ...
+%!               [25, 9, NaN, 16, NaN, NaN]);
 
 %!test
 %! ## A Minkowski exponent of Inf is the Chebyshev distance, as in MATLAB
