@@ -140,14 +140,16 @@ function [y, idcs] = datasample (data, k, varargin)
       error (strcat ("datasample: the size of the vector of sampling weights must", " be equal to the size of the sampled data"));
     endif
 
+    ## Integer arithmetic would round the probabilities and saturate their sum
+    if (isinteger (weights))
+      weights = double (weights);
+    endif
+
     if (replace)
       if (any (isinf (weights)))
         weights_n = cumsum (weights == Inf) / sum (weights == Inf);
       else
         weights_n = cumsum (weights ./ sum (weights));
-      endif
-      if (isinteger (weights_n))
-        weights_n = double (weights_n);
       endif
       ## Keep the table sorted if rounding already pushed the total above 1.
       weights_n(end) = max (weights_n(end), 1);
@@ -286,4 +288,19 @@ endfunction
 %! ## Several Inf weights without replacement are all drawn first
 %! sampled = datasample (1:5, 3, 'Weights', [Inf 1 Inf 1 1], 'Replace', false);
 %! assert_equal (sort (sampled(1:2)), [1 3]);
+%!test
+%! ## Integer weights with replacement draw as the same weights in double
+%! rand ('twister', 5);
+%! sampled = datasample (1:3, 50, 'Weights', uint8 ([100, 100, 200]));
+%! rand ('twister', 5);
+%! expected = datasample (1:3, 50, 'Weights', [100, 100, 200]);
+%! assert_equal (sampled, expected);
+%! assert_equal (unique (sampled), [1, 2, 3]);
+%!test
+%! ## Integer weights without replacement draw as the same weights in double
+%! rand ('twister', 5);
+%! sampled = datasample (1:9, 9, 'Weights', uint8 (1:9), 'Replace', false);
+%! rand ('twister', 5);
+%! expected = datasample (1:9, 9, 'Weights', 1:9, 'Replace', false);
+%! assert_equal (sampled, expected);
 
