@@ -72,12 +72,13 @@
 ## @item @qcode{'spearman'} @tab One minus the sample Spearman's rank
 ## correlation between observations (treated as sequences of values).
 ## @item @var{@@distfun} @tab Custom distance function handle.  A distance
-## function of the form @code{function @var{D2} = distfun (@var{XI}, @var{YI})},
-## where @var{XI} is a @math{1*P} vector containing a single observation in
-## @math{P}-dimensional space, @var{YI} is an @math{N*P} matrix containing an
+## function of the form @code{function @var{D2} = distfun (@var{ZI}, @var{ZJ})},
+## where @var{ZI} is a @math{1*P} vector containing a single observation in
+## @math{P}-dimensional space, @var{ZJ} is an @math{N*P} matrix containing an
 ## arbitrary number of observations in the same @math{P}-dimensional space, and
 ## @var{D2} is an @math{N*1} vector of distances, where @qcode{@var{D2}(k)} is
-## the distance between observations @var{XI} and @qcode{@var{YI}(k,:)}.
+## the distance between observations @var{ZI} and @qcode{@var{ZJ}(k,:)}.  It is
+## called for each row of @var{Y} as @var{ZI}, with all of @var{X} as @var{ZJ}.
 ## @end multitable
 ##
 ## @code{@var{D} = pdist2 (@var{X}, @var{Y}, @var{Distance},
@@ -258,16 +259,16 @@ function [D, I] = pdist2 (X, Y, varargin)
     return;
   endif
 
-  ## Handle a function handle (always row-by-row)
+  ## Handle a function handle (one row of Y at a time against all of X)
   if (is_function_handle (Distance))
     ## Check the input output sizes of the user function
     D2 = [];
     try
-      D2 = Distance(X(1,:), Y);
+      D2 = Distance(Y(1,:), X);
     catch ME
       error ("pdist2: invalid function handle for distance metric.");
     end_try_catch
-    if (! isequal (size (D2), [Nrows, 1]))
+    if (! isequal (size (D2), [M, 1]))
       error ("pdist2: custom distance function produces wrong output size.");
     endif
     ## Evaluate user defined distance metric function
@@ -275,8 +276,8 @@ function [D, I] = pdist2 (X, Y, varargin)
     if (isa (D2, 'single'))
       D = single (D);
     endif
-    for r = 1:M
-      D(r,:) = feval (Distance, X(r,:), Y)';
+    for r = 1:Nrows
+      D(:,r) = feval (Distance, Y(r,:), X);
     endfor
 
     if (nargout > 1 || parcount)
@@ -720,6 +721,13 @@ endfunction
 %! assert_equal ({D, I}, {zeros(0, 3), zeros(0, 3)});
 %! [D, I] = pdist2 (X, Z, metric, 'Smallest', 1);
 %! assert_equal ({D, I}, {zeros(1, 0), zeros(1, 0)});
+%!test
+%! ## The function receives one row of Y and all of X, as in MATLAB
+%! metric = @(a, b) 100 * a + b;
+%! D = pdist2 ([1; 2; 3], [7; 8], metric);
+%! assert_equal (D, [701, 801; 702, 802; 703, 803]);
+%! [D, I] = pdist2 ([1; 2; 3], [7; 8], metric, 'Largest', 1);
+%! assert_equal ({D, I}, {[703, 803], [3, 3]});
 %!test
 %! ## The result is single when the distance function returns single
 %! metric = @(a, b) sum (abs (a - b), 2);

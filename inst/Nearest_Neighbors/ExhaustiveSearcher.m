@@ -1012,7 +1012,7 @@ endclassdef
 %!test
 %! ## Custom distance function
 %! X = [1, 2; 3, 4];
-%! custom_dist = @(x, y) sum (abs (x - y));
+%! custom_dist = @(x, y) sum (abs (x - y), 2);
 %! obj = ExhaustiveSearcher (X, 'Distance', custom_dist);
 %! Y = [2, 3];
 %! [idx, D] = knnsearch (obj, Y);

@@ -1546,7 +1546,7 @@ pdist2
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 4221
+# length: 4280
 statistics: D = pdist2 (X, Y)
 statistics: D = pdist2 (X, Y, Distance)
 statistics: D = pdist2 (X, Y, Distance, DistParameter)
@@ -1600,12 +1600,13 @@ the percentage of nonzero coordinates that differ.
 'spearman' One minus the sample Spearman's rank
 correlation between observations (treated as sequences of values).
 @distfun Custom distance function handle. A distance
-function of the form function D2 = distfun (XI, YI),
-where XI is a 1xP vector containing a single observation in
-P-dimensional space, YI is an NxP matrix containing an
+function of the form function D2 = distfun (ZI, ZJ),
+where ZI is a 1xP vector containing a single observation in
+P-dimensional space, ZJ is an NxP matrix containing an
 arbitrary number of observations in the same P-dimensional space, and
 D2 is an Nx1 vector of distances, where D2(k) is
-the distance between observations XI and YI(k,:).
+the distance between observations ZI and ZJ(k,:). It is
+called for each row of Y as ZI, with all of X as ZJ.
 
 D = pdist2 (X, Y, Distance,
 DistParameter)
