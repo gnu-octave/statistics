@@ -207,8 +207,8 @@ function [D, I] = pdist2 (X, Y, varargin)
     ## D = ||x||^2 + ||y||^2 - 2x.y
     D = sumsq (X, 2) + sumsq (Y, 2).' - 2 * (X * Y');
 
-    ## Remove possible numerical negative noise
-    D = max (D, 0);
+    ## Clip negative roundoff without turning undefined distances into zeros.
+    D(D < 0) = 0;
 
     if (strcmp (Distance, 'fasteuclidean'))
       D = sqrt (D);
@@ -578,6 +578,16 @@ endfunction
 %!test
 %! d = sqrt ([3, 5, 11, 45; 12, 2, 8, 30; 27, 5, 11, 21]);
 %! assert_equal (pdist2 (x, y), d);
+%!test
+%! X = [1, NaN; 2, 3; 6, 3];
+%! Y = [3, 3; 4, NaN];
+%! d = [NaN, NaN; 1, NaN; 3, NaN];
+%! assert_equal (pdist2 (X, Y, 'fasteuclidean'), d);
+%! assert_equal (pdist2 (X, Y, 'fastsquaredeuclidean'), d .^ 2);
+%! for metric = {'fasteuclidean', 'fastsquaredeuclidean'}
+%!   [D, I] = pdist2 (X, Y(1,:), metric{1}, 'Smallest', 1);
+%!   assert_equal ({D, I}, {1, 2});
+%! endfor
 %!test
 %! d = [5.1962, 2.2361, 3.3166, 6.7082; ...
 %!      3.4641, 2.2361, 3.3166, 5.4772];
