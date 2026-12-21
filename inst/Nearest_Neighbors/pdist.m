@@ -84,6 +84,10 @@
 ## @var{Distance} is @qcode{'seuclidean'}, @qcode{'minkowski'}, and
 ## @qcode{'mahalanobis'}.
 ##
+## For the named metrics, @var{D} is single when @var{X} is single and double
+## otherwise.  Integers are converted to double.  For a custom distance
+## function, @var{X} is passed on as it is.
+##
 ## @seealso{pdist2, squareform, linkage}
 ## @end deftypefn
 
@@ -100,7 +104,10 @@ function D = pdist (X, varargin)
     error ("pdist: X must be a two-dimensional matrix.");
   endif
   if (rows (X) < 2)
-    D = cast (zeros (1, 0), class (X));
+    D = zeros (1, 0);
+    if (isa (X, 'single'))
+      D = single (D);
+    endif
     return;
   endif
 
@@ -135,6 +142,15 @@ function D = pdist (X, varargin)
   if (strcmp (Distance, 'minkowski') && isscalar (DistParameter)
                                      && DistParameter == Inf)
     Distance = 'chebychev';
+  endif
+
+  ## The named metrics are computed in the class of the result, as integers
+  ## would saturate
+  if (ischar (Distance))
+    if (! isfloat (X))
+      X = double (X);
+    endif
+    DistParameter = cast (DistParameter, class (X));
   endif
 
   ## FAST PATH: Optimization for fast Euclidean algorithm
@@ -274,14 +290,15 @@ function D = pdist (X, varargin)
         D(D < 0) = 0;
 
       case 'hamming'
-        D = mean (X(ix,:) != X(iy,:), 2)';
+        D = cast (mean (X(ix,:) != X(iy,:), 2)', class (X));
 
       case 'jaccard'
         nz = (X(ix,:) != 0 | X(iy,:) != 0);
         D = (sum ((X(ix,:) != X(iy,:)) & nz, 2) ./ sum (nz, 2))';
+        D = cast (D, class (X));
 
       case 'spearman'
-        rX = zeros (size (X));
+        rX = zeros (size (X), class (X));
         for i = 1:N
           rX(i,:) = tiedrank (X(i,:));
         endfor
@@ -299,7 +316,7 @@ function D = pdist (X, varargin)
   ## row's centring, norm or ranks, is computed once beforehand.
   else
     num_pairs = N * (N - 1) / 2;
-    D = zeros (1, num_pairs);
+    D = zeros (1, num_pairs, class (X));
 
     switch (Distance)
       case 'seuclidean'
@@ -358,7 +375,7 @@ function D = pdist (X, varargin)
         nc = sqrt (sum (Xc .^ 2, 2));
 
       case 'spearman'
-        rX = zeros (size (X));
+        rX = zeros (size (X), class (X));
         for i = 1:N
           rX(i,:) = tiedrank (X(i,:));
         endfor
@@ -468,6 +485,38 @@ endfunction
 %!test
 %! metric = @(a, b) double (sum (abs (a - b), 2));
 %! assert_equal (pdist (single ([1; 3; 7]), metric), [2, 6, 4]);
+
+## Integers are converted to double, for them not to saturate
+%!shared X
+%! X = [10, 10; 200, 40; 12, 250];
+%!assert_equal (pdist (uint8 (X)), pdist (X));
+%!assert_equal (pdist (uint8 (X), 'squaredeuclidean'), [37000, 57604, 79444]);
+%!assert_equal (pdist (uint8 (X), 'fasteuclidean'), pdist (X, 'fasteuclidean'));
+%!assert_equal (pdist (uint8 (X), 'seuclidean'), pdist (X, 'seuclidean'));
+%!assert_equal (pdist (uint8 (X), 'mahalanobis'), pdist (X, 'mahalanobis'));
+%!assert_equal (pdist (uint8 (X), 'cityblock'), [220, 242, 398]);
+%!assert_equal (pdist (uint8 (X), 'chebychev'), [190, 240, 210]);
+%!assert_equal (pdist (uint8 (X), 'minkowski', 3), pdist (X, 'minkowski', 3));
+%!assert_equal (pdist (int16 (X), 'cosine'), pdist (X, 'cosine'));
+%!assert_equal (pdist (X, 'seuclidean', uint8 ([3, 7])), ...
+%!              pdist (X, 'seuclidean', [3, 7]));
+%!assert_equal (pdist (uint8 ([1, 2])), zeros (1, 0));
+%!test
+%! Y = repmat (uint8 (X), 334, 1);
+%! assert_equal (pdist (Y), pdist (double (Y)));
+
+## The result is single for single X, whatever the metric and the size
+%!shared X, Y
+%! X = single ([1, 2, 4; 2, 1, 5; 7, 3, 3]);
+%! Y = repmat (X, 334, 1);
+%!assert_equal (class (pdist (X, 'hamming')), 'single');
+%!assert_equal (class (pdist (X, 'jaccard')), 'single');
+%!assert_equal (class (pdist (X, 'spearman')), 'single');
+%!assert_equal (class (pdist (Y)), 'single');
+%!assert_equal (class (pdist (Y, 'hamming')), 'single');
+%!assert_equal (class (pdist (Y, 'spearman')), 'single');
+%!assert_equal (pdist (double (X), 'minkowski', single (3)), ...
+%!              pdist (double (X), 'minkowski', 3));
 
 %!test
 %! ## A Minkowski exponent of Inf is the Chebyshev distance, as in MATLAB

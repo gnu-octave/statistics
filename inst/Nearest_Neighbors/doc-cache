@@ -1453,7 +1453,7 @@ pdist
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 3088
+# length: 3254
 statistics: D = pdist (X)
 statistics: D = pdist (X, Distance)
 statistics: D = pdist (X, Distance, DistParameter)
@@ -1518,6 +1518,10 @@ DistParameter. The latter one can only be specified when the selected
 Distance is 'seuclidean', 'minkowski', and
 'mahalanobis'.
 
+For the named metrics, D is single when X is single and double
+otherwise. Integers are converted to double. For a custom distance
+function, X is passed on as it is.
+
 See also:
 pdist2,
 squareform,
@@ -1542,7 +1546,7 @@ pdist2
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 4040
+# length: 4221
 statistics: D = pdist2 (X, Y)
 statistics: D = pdist2 (X, Y, Distance)
 statistics: D = pdist2 (X, Y, Distance, DistParameter)
@@ -1631,6 +1635,10 @@ returns the matrix I, which contains the indices of the observations in
 X corresponding to the distances in D. You must specify either
 'Smallest' or 'Largest' as an optional Name-Value
 pair argument to compute the second output argument.
+
+For the named metrics, D is single when X or Y is single
+and double otherwise. Integers are converted to double. For a custom
+distance function, X and Y are passed on as they are.
 
 See also:
 pdist,

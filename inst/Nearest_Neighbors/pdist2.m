@@ -111,6 +111,10 @@
 ## @qcode{'Smallest'} or @qcode{'Largest'} as an optional @var{Name}-@var{Value}
 ## pair argument to compute the second output argument.
 ##
+## For the named metrics, @var{D} is single when @var{X} or @var{Y} is single
+## and double otherwise.  Integers are converted to double.  For a custom
+## distance function, @var{X} and @var{Y} are passed on as they are.
+##
 ## @seealso{pdist, knnsearch, rangesearch}
 ## @end deftypefn
 
@@ -199,6 +203,18 @@ function [D, I] = pdist2 (X, Y, varargin)
   if (strcmp (Distance, 'minkowski') && isscalar (DistParameter)
                                      && DistParameter == Inf)
     Distance = 'chebychev';
+  endif
+
+  ## The named metrics are computed in the class of the result, as integers
+  ## would saturate
+  if (ischar (Distance))
+    D_class = 'double';
+    if (isa (X, 'single') || isa (Y, 'single'))
+      D_class = 'single';
+    endif
+    X = cast (X, D_class);
+    Y = cast (Y, D_class);
+    DistParameter = cast (DistParameter, D_class);
   endif
 
   ## FAST PATH: Optimization for fast Euclidean algorithm
@@ -401,13 +417,13 @@ function [D, I] = pdist2 (X, Y, varargin)
       endswitch
 
       ## From vector to matrix
-      D = reshape (D, Nrows, M)';
+      D = cast (reshape (D, Nrows, M)', D_class);
 
     endif
 
   else
     ## Blocked row-by-row computation for large M or N (avoids O(M*N*P) memory)
-    D = zeros (M, Nrows);
+    D = zeros (M, Nrows, D_class);
 
     ## Precompute metric-specific data
     switch (Distance)
@@ -733,6 +749,30 @@ endfunction
 %! assert_equal (pdist2 (single (X), Z, 'spearman'), single (zeros (3, 0)));
 %! [D, I] = pdist2 (X, Z, 'spearman', 'Smallest', 1);
 %! assert_equal ({D, I}, {zeros(1, 0), zeros(1, 0)});
+%!test
+%! ## Integers are converted to double, for them not to saturate
+%! X = [10, 10; 200, 40; 12, 250];
+%! Y = [100, 100; 7.5, 3];
+%! U = uint8 (X);
+%! assert_equal (pdist2 (U, U), pdist2 (X, X));
+%! assert_equal (pdist2 (U, Y), pdist2 (X, Y));
+%! assert_equal (pdist2 (U, Y, 'cosine'), pdist2 (X, Y, 'cosine'));
+%! assert_equal (pdist2 (U, Y, 'mahalanobis'), pdist2 (X, Y, 'mahalanobis'));
+%! assert_equal (pdist2 (U, Y, 'fasteuclidean'), ...
+%!               pdist2 (X, Y, 'fasteuclidean'));
+%! assert_equal (pdist2 (U, single (Y)), pdist2 (single (X), single (Y)));
+%! assert_equal (pdist2 (X, Y, 'seuclidean', uint8 ([3, 7])), ...
+%!               pdist2 (X, Y, 'seuclidean', [3, 7]));
+%! V = repmat (X, 200, 1);
+%! assert_equal (pdist2 (uint8 (V), Y), pdist2 (V, Y));
+%!test
+%! ## The result is single when X or Y is, whatever the metric and the size
+%! X = [1, 2, 4; 2, 1, 5; 7, 3, 3];
+%! Y = repmat (X, 200, 1);
+%! assert_equal (class (pdist2 (X, single (X), 'hamming')), 'single');
+%! assert_equal (class (pdist2 (single (X), X, 'jaccard')), 'single');
+%! assert_equal (class (pdist2 (single (Y), X)), 'single');
+%! assert_equal (class (pdist2 (Y, single (X), 'hamming')), 'single');
 %!warning<pdist2: matrix is close to singular> ...
 %! pdist2 (xx, xx, 'mahalanobis');
 %!test
