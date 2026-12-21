@@ -229,19 +229,21 @@ function [D, I] = pdist2 (X, Y, varargin)
   Nrows = size (Y, 1);
   N_threshold = 500;
 
+  ## A custom function and the ranks of 'spearman' need at least one pair
+  needs_pair = is_function_handle (Distance) || strcmp (Distance, 'spearman');
+  if (needs_pair && (M == 0 || Nrows == 0))
+    if (parcount)
+      M = min (M, K);
+    endif
+    D = I = zeros (M, Nrows);
+    if (isa (X, 'single') || isa (Y, 'single'))
+      D = single (D);
+    endif
+    return;
+  endif
+
   ## Handle a function handle (always row-by-row)
   if (is_function_handle (Distance))
-    if (M == 0 || Nrows == 0)
-      if (parcount)
-        M = min (M, K);
-      endif
-      D = I = zeros (M, Nrows);
-      if (isa (X, 'single') || isa (Y, 'single'))
-        D = single (D);
-      endif
-      return;
-    endif
-
     ## Check the input output sizes of the user function
     D2 = [];
     try
@@ -722,6 +724,15 @@ endfunction
 %! assert_equal (pdist2 (single (Z), [1, 2], metric), single (zeros (0, 1)));
 %! [D, I] = pdist2 ([1, 2], single (Z), metric, 'Smallest', 1);
 %! assert_equal ({D, I}, {single(zeros (1, 0)), zeros(1, 0)});
+%!test
+%! X = [1, 2; 3, 4; 5, 6];
+%! Z = zeros (0, 2);
+%! assert_equal (pdist2 (Z, X, 'spearman'), zeros (0, 3));
+%! assert_equal (pdist2 (X, Z, 'spearman'), zeros (3, 0));
+%! assert_equal (pdist2 (Z, Z, 'spearman'), zeros (0, 0));
+%! assert_equal (pdist2 (single (X), Z, 'spearman'), single (zeros (3, 0)));
+%! [D, I] = pdist2 (X, Z, 'spearman', 'Smallest', 1);
+%! assert_equal ({D, I}, {zeros(1, 0), zeros(1, 0)});
 %!warning<pdist2: matrix is close to singular> ...
 %! pdist2 (xx, xx, 'mahalanobis');
 %!test
