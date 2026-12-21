@@ -1168,13 +1168,14 @@ function [A, idx_out] = fillmissing (A, varargin)
                 front_next_loc = diff ( ...
                                     [zero_padding; front_gap_locs], 1, 1) == -1;
                 front_gapsizes = (sum (front_gap_locs, 1))(any ...
-                                                            (front_gap_locs,1));
+                                                         (front_gap_locs,1))(:);
 
                 ## Find back end info.
                 back_gap_locs = logical ( ...
                     cumprod (endgap_locs(dim_idx_flip{:}), 1)(dim_idx_flip{:}));
                 back_prev_loc = [diff(back_gap_locs, 1, 1); zero_padding] == 1;
-                back_gapsizes = (sum (back_gap_locs, 1))(any (back_gap_locs,1));
+                back_gapsizes = (sum (back_gap_locs, 1))(any ...
+                                                          (back_gap_locs,1))(:);
 
                 ## Combine into fill variables.
                 [~, fb_sort_idx] = sort ...
@@ -1204,7 +1205,7 @@ function [A, idx_out] = fillmissing (A, varargin)
 
                 if (any (front_gap_locs(:)))
                   front_gapsizes = (sum (front_gap_locs, 1))(any ...
-                                                            (front_gap_locs,1));
+                                                         (front_gap_locs,1))(:);
                   ## Collect first data point after gap & expand to gapsize.
                   front_interppoint_1 = repelems ( find (...
                         diff ([zero_padding; front_gap_locs], 1, 1) == -1), ...
@@ -1244,7 +1245,7 @@ function [A, idx_out] = fillmissing (A, varargin)
 
                 if (any (back_gap_locs(:)))
                   back_gapsizes = (sum ( ...
-                                     back_gap_locs, 1))(any (back_gap_locs,1));
+                                  back_gap_locs, 1))(any (back_gap_locs,1))(:);
 
                   ## Collect last data point before gap & expand to gapsize.
                   back_interppoint_2 = repelems ( ...
@@ -1951,6 +1952,38 @@ endfunction
 %! y([1, 2, 5, 8, 10, 13, 16, 19, 22]) = 99;
 %! y([6, 18, 20, 21]) = [6, 15, 20, 24];
 %! assert_equal (fillmissing (x, 'movmedian', 3, 2, 'endvalues', 99), y);
+
+## End gaps in more than one column, for 'linear' and 'nearest'
+%!shared x, y
+%! x = [NaN, NaN; 1, 2; 3, 4; 5, NaN];
+%! y = [NaN, NaN, NaN; NaN, 1, 2; 3, 4, 5; 6, NaN, NaN; 7, 8, NaN];
+%!assert_equal (fillmissing (x, 'linear'), [-1, 0; 1, 2; 3, 4; 5, 6])
+%!assert_equal (fillmissing (x', 'linear', 2), [-1, 1, 3, 5; 0, 2, 4, 6])
+%!assert_equal (fillmissing (x, 'linear', 'endvalues', 'nearest'), ...
+%!              [1, 2; 1, 2; 3, 4; 5, 4])
+%!assert_equal (fillmissing (x, 'linear', 'samplepoints', [1, 2, 4, 8]), ...
+%!              [0, 1; 1, 2; 3, 4; 5, 8])
+%!assert_equal (fillmissing (x, 'nearest'), [1, 2; 1, 2; 3, 4; 5, 4])
+%!assert_equal (fillmissing (x', 'nearest', 2), [1, 1, 3, 5; 2, 2, 4, 4])
+%!assert_equal (fillmissing ([1, 2; 3, 4; NaN, NaN], 'linear'), ...
+%!              [1, 2; 3, 4; 5, 6])
+%!assert_equal (fillmissing ([1, 2; 3, 4; NaN, NaN], 'nearest'), ...
+%!              [1, 2; 3, 4; 3, 4])
+%!assert_equal (fillmissing (y, 'linear'), ...
+%!              [-3, -2, -1; 0, 1, 2; 3, 4, 5; 6, 6, 8; 7, 8, 11])
+%!assert_equal (fillmissing (y, 'nearest'), ...
+%!              [3, 1, 2; 3, 1, 2; 3, 4, 5; 6, 8, 5; 7, 8, 5])
+%!test
+%! [A, TF] = fillmissing (x, 'linear');
+%! assert_equal (TF, logical ([1, 1; 0, 0; 0, 0; 0, 1]));
+%!test
+%! A = cat (3, [NaN, NaN; 1, 2; 3, 4], [5, 6; NaN, NaN; NaN, 7]);
+%! assert_equal (fillmissing (A, 'linear')(:)', ...
+%!               [-1, 1, 3, 0, 2, 4, 5, NaN, NaN, 6, 6.5, 7]);
+%! assert_equal (fillmissing (A, 'nearest')(:)', ...
+%!               [1, 1, 3, 2, 2, 4, 5, 5, 5, 6, 7, 7]);
+%!assert_equal (fillmissing (single (x(1:3,:)), 'linear'), ...
+%!              single ([-1, 0; 1, 2; 3, 4]))
 
 ## Test movfcn
 %!assert_equal (fillmissing ([1, 2, 3], @(x,y,z) x+y+z, 2), [1, 2, 3])
