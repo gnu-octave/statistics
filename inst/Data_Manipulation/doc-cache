@@ -110,18 +110,17 @@ datasample
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1296
+# length: 1242
 statistics: y = datasample (data, k)
 statistics: y = datasample (data, k, dim)
 statistics: y = datasample (..., Name, Value)
 statistics: [y idcs] = datasample (...)
 Randomly sample data.
 
-Return k observations randomly sampled from data. data can
-be a vector or a matrix of any data. When data is a matrix or a
-n-dimensional array, the samples are the subarrays of size n - 1, taken along
-the dimension dim. The default value for dim is 1, that is the
-row vectors when sampling a matrix.
+Return k observations randomly sampled along dimension dim of
+data. By default, sample along the first dimension whose size is not
+1, or dimension 1 for scalar data. An explicit dimension beyond those of
+data is treated as a singleton dimension.
 
 Output y is the returned sampled data. Optional output idcs is
 the vector of the indices to build y from data.
