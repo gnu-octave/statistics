@@ -110,7 +110,7 @@ datasample
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 1242
+# length: 1246
 statistics: y = datasample (data, k)
 statistics: y = datasample (data, k, dim)
 statistics: y = datasample (..., Name, Value)
@@ -123,7 +123,7 @@ data. By default, sample along the first dimension whose size is not
 data is treated as a singleton dimension.
 
 Output y is the returned sampled data. Optional output idcs is
-the vector of the indices to build y from data.
+the row vector of the indices to build y from data.
 
 Additional options are set through pairs of parameter name and value.
 Available parameters are:

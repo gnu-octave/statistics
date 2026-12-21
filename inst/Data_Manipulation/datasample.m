@@ -28,8 +28,8 @@
 ## 1, or dimension 1 for scalar data.  An explicit dimension beyond those of
 ## @var{data} is treated as a singleton dimension.
 ##
-## Output @var{y} is the returned sampled data. Optional output @var{idcs} is
-## the vector of the indices to build @var{y} from @var{data}.
+## Output @var{y} is the returned sampled data.  Optional output @var{idcs} is
+## the row vector of the indices to build @var{y} from @var{data}.
 ##
 ## Additional options are set through pairs of parameter name and value.
 ## Available parameters are:
@@ -127,10 +127,10 @@ function [y, idcs] = datasample (data, k, varargin)
     ## this is easy
 
     ## with or without replacement
-    if (k == 0)
+    if (k == 0 && imax == 0)
       idcs = zeros (0, 1);
     elseif (replace)
-      idcs = randi (imax, k, 1);
+      idcs = randi (imax, 1, k);
     else
       idcs = randperm (imax, k);
     endif
@@ -155,10 +155,10 @@ function [y, idcs] = datasample (data, k, varargin)
       weights_n(end) = max (weights_n(end), 1);
 
       ## Reverse and negate the CDF to find the first cutoff >= each draw.
-      idcs = imax + 1 - lookup (-flip (weights_n), -rand (k, 1));
+      idcs = imax + 1 - lookup (-flip (weights_n), -rand (1, k));
     else
       ## complex case
-      idcs = zeros (k, 1);
+      idcs = zeros (1, k);
       if (k > imax)
         error (strcat ("datasample: K must not exceed the number of", ...
                        " available elements when sampling without replacement."));
@@ -197,7 +197,7 @@ endfunction
 %! x = [11, 22, 33];
 %! [y, idcs] = datasample (x, 2, 1, 'Weights', 1);
 %! assert_equal (y, [x; x]);
-%! assert_equal (idcs, [1; 1]);
+%! assert_equal (idcs, [1, 1]);
 %! assert_equal (datasample (x, 0, 1), zeros (0, 3));
 %! assert_equal (datasample (x.', 2, 2), [x.', x.']);
 
@@ -210,6 +210,39 @@ endfunction
 %! x = reshape (1:6, [1, 3, 2]);
 %! y = datasample (x, 2, 'Weights', [0, 1, 0]);
 %! assert_equal (y, x(:,[2, 2],:));
+
+## The indices are a row, whichever way they are drawn
+%!test
+%! x = magic (4);
+%! [y, idcs] = datasample (x, 3);
+%! assert_equal (size (idcs), [1, 3]);
+%! assert_equal (y, x(idcs,:));
+%!test
+%! x = magic (4);
+%! [y, idcs] = datasample (x, 3, 'Replace', false);
+%! assert_equal (size (idcs), [1, 3]);
+%! assert_equal (y, x(idcs,:));
+%!test
+%! x = magic (4);
+%! [y, idcs] = datasample (x, 3, 2, 'Weights', [1, 2, 3, 4]);
+%! assert_equal (size (idcs), [1, 3]);
+%! assert_equal (y, x(:,idcs));
+%!test
+%! x = magic (4);
+%! [y, idcs] = datasample (x, 3, 2, 'Weights', [1; 2; 3; 4], ...
+%!                         'Replace', false);
+%! assert_equal (size (idcs), [1, 3]);
+%! assert_equal (y, x(:,idcs));
+%!test
+%! [y, idcs] = datasample ([1; 2; 3], 0);
+%! assert_equal ({y, idcs}, {zeros(0, 1), zeros(1, 0)});
+%!test
+%! [y, idcs] = datasample ([1; 2; 3], 0, 'Weights', [1, 1, 1]);
+%! assert_equal ({y, idcs}, {zeros(0, 1), zeros(1, 0)});
+%!test
+%! ## No row to index when the sampled dimension is empty
+%! [y, idcs] = datasample (zeros (0, 3), 0);
+%! assert_equal ({y, idcs}, {zeros(0, 3), zeros(0, 1)});
 
 ## some tests
 %!error datasample ();
