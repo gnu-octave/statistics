@@ -103,6 +103,8 @@
 ## pairwise distances in descending order.
 ## @end itemize
 ##
+## In either order, @qcode{NaN} distances come last.
+##
 ## @code{[@var{D}, @var{I}] = pdist2 (@dots{}, @var{Name}, @var{Value})} also
 ## returns the matrix @var{I}, which contains the indices of the observations in
 ## @var{X} corresponding to the distances in @var{D}.  You must specify either
@@ -216,12 +218,7 @@ function [D, I] = pdist2 (X, Y, varargin)
 
     ## Handle SortOrder (Smallest/Largest) output if requested
     if (nargout > 1 || parcount)
-      ## This finds K nearest X's for each Y.
-      [D, I] = sort (D, 1, SortOrder);
-
-      K = min (size (D, 1), K);
-      D = D(1:K, :);
-      I = I(1:K, :);
+      [D, I] = sort_distances (D, SortOrder, K);
     endif
 
     return;
@@ -259,10 +256,7 @@ function [D, I] = pdist2 (X, Y, varargin)
     endfor
 
     if (nargout > 1 || parcount)
-      [D, I] = sort (D', 2, SortOrder);
-      K = min (size (D, 2), K);
-      D = D(:,1:K)';
-      I = I(:,1:K)';
+      [D, I] = sort_distances (D, SortOrder, K);
     endif
     return;
   endif
@@ -561,12 +555,25 @@ function [D, I] = pdist2 (X, Y, varargin)
   endif
 
   if (nargout > 1 || parcount)
-    [D, I] = sort (D', 2, SortOrder);
-    K = min (size (D, 2), K);   # fix max K to avoid out of bound error
-    D = D(:,1:K)';
-    I = I(:,1:K)';
+    [D, I] = sort_distances (D, SortOrder, K);
   endif
 
+endfunction
+
+## Keep the first K distances of each column in the given order, NaN last
+function [D, I] = sort_distances (D, SortOrder, K)
+  [D, I] = sort (D, 1, SortOrder);
+  M = size (D, 1);
+  n_nan = sum (isnan (D), 1);
+  if (strcmp (SortOrder, 'descend') && any (n_nan))
+    ## A descending sort puts NaN first, so rotate each column past its NaNs
+    idx = mod ((0:M-1)' + n_nan, M) + 1 + M * (0:columns (D)-1);
+    D = D(idx);
+    I = I(idx);
+  endif
+  K = min (M, K);
+  D = D(1:K,:);
+  I = I(1:K,:);
 endfunction
 
 
@@ -588,6 +595,19 @@ endfunction
 %!   [D, I] = pdist2 (X, Y(1,:), metric{1}, 'Smallest', 1);
 %!   assert_equal ({D, I}, {1, 2});
 %! endfor
+%!test
+%! ## NaN distances come last with 'Largest', each column on its own
+%! X = [1, NaN; 2, 3; 6, 3; NaN, 1; 3, 3];
+%! Y = [3, 3; 6, 3; NaN, 2];
+%! [D, I] = pdist2 (X, Y, 'euclidean', 'Largest', 5);
+%! assert_equal (D, [3, 4, NaN; 1, 3, NaN; 0, 0, NaN; NaN(2, 3)]);
+%! assert_equal (I, [3, 2, 1; 2, 5, 2; 5, 3, 3; 1, 1, 4; 4, 4, 5]);
+%!test
+%! [D, I] = pdist2 ([1; NaN; 3], 0, 'fasteuclidean', 'Largest', 2);
+%! assert_equal ({D, I}, {[3; 1], [3; 1]});
+%!test
+%! [D, I] = pdist2 ([1; NaN; 3], 0, @(a, b) abs (a - b), 'Largest', 2);
+%! assert_equal ({D, I}, {[3; 1], [3; 1]});
 %!test
 %! d = [5.1962, 2.2361, 3.3166, 6.7082; ...
 %!      3.4641, 2.2361, 3.3166, 5.4772];

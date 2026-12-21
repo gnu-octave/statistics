@@ -1542,7 +1542,7 @@ pdist2
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 3997
+# length: 4040
 statistics: D = pdist2 (X, Y)
 statistics: D = pdist2 (X, Y, Distance)
 statistics: D = pdist2 (X, Y, Distance, DistParameter)
@@ -1623,6 +1623,8 @@ DistParameter,
 'Largest', K) computes the distance using the metric specified
 by Distance and DistParameter and returns the K largest
 pairwise distances in descending order.
+
+In either order, NaN distances come last.
 
 [D, I] = pdist2 (..., Name, Value) also
 returns the matrix I, which contains the indices of the observations in
