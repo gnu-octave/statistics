@@ -142,24 +142,19 @@ function [y, idcs] = datasample (data, k, varargin)
     endif
 
     if (replace)
-      idcs = zeros (k, 1);
-      ## easy case:
-      ## normalize the weights,
       if (any (isinf (weights)))
         weights_n = cumsum (weights == Inf) / sum (weights == Inf);
       else
         weights_n = cumsum (weights ./ sum (weights));
       endif
-      weights_n(end) = 1; # just to be sure
-      ## then choose k numbers uniformly between 0 and 1
-      samples = rand (k, 1);
+      if (isinteger (weights_n))
+        weights_n = double (weights_n);
+      endif
+      ## Keep the table sorted if rounding already pushed the total above 1.
+      weights_n(end) = max (weights_n(end), 1);
 
-      ## we have subdivided the space between 0 and 1 accordingly to the
-      ## weights vector: we have just to map back the random numbers to the
-      ## indices of the original dataset
-      for iter = 1 : k
-        idcs(iter) = find (weights_n >= samples(iter), 1);
-      endfor
+      ## Reverse and negate the CDF to find the first cutoff >= each draw.
+      idcs = imax + 1 - lookup (-flip (weights_n), -rand (k, 1));
     else
       ## complex case
       idcs = zeros (k, 1);
