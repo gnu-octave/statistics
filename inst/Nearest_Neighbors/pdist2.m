@@ -236,6 +236,9 @@ function [D, I] = pdist2 (X, Y, varargin)
         M = min (M, K);
       endif
       D = I = zeros (M, Nrows);
+      if (isa (X, 'single') || isa (Y, 'single'))
+        D = single (D);
+      endif
       return;
     endif
 
@@ -251,6 +254,9 @@ function [D, I] = pdist2 (X, Y, varargin)
     endif
     ## Evaluate user defined distance metric function
     D = zeros (M, Nrows);
+    if (isa (D2, 'single'))
+      D = single (D);
+    endif
     for r = 1:M
       D(r,:) = feval (Distance, X(r,:), Y)';
     endfor
@@ -696,6 +702,26 @@ endfunction
 %! assert_equal ({D, I}, {zeros(0, 3), zeros(0, 3)});
 %! [D, I] = pdist2 (X, Z, metric, 'Smallest', 1);
 %! assert_equal ({D, I}, {zeros(1, 0), zeros(1, 0)});
+%!test
+%! ## The result is single when the distance function returns single
+%! metric = @(a, b) sum (abs (a - b), 2);
+%! X = [1, 2; 3, 4; 5, 6];
+%! assert_equal (pdist2 (single (X), X(1:2,:), metric), ...
+%!               single ([0, 4; 4, 0; 8, 4]));
+%! assert_equal (pdist2 (X, single (X(1:2,:)), metric), ...
+%!               single ([0, 4; 4, 0; 8, 4]));
+%! [D, I] = pdist2 (single (X), X(1:2,:), metric, 'Largest', 1);
+%! assert_equal ({D, I}, {single([8, 4]), [3, 1]});
+%!test
+%! metric = @(a, b) double (sum (abs (a - b), 2));
+%! assert_equal (pdist2 (single ([1; 3]), [1; 2], metric), [0, 1; 2, 1]);
+%!test
+%! ## Without pairs to measure, the result is single when X or Y is
+%! metric = @(a, b) sum (abs (a - b), 2);
+%! Z = zeros (0, 2);
+%! assert_equal (pdist2 (single (Z), [1, 2], metric), single (zeros (0, 1)));
+%! [D, I] = pdist2 ([1, 2], single (Z), metric, 'Smallest', 1);
+%! assert_equal ({D, I}, {single(zeros (1, 0)), zeros(1, 0)});
 %!warning<pdist2: matrix is close to singular> ...
 %! pdist2 (xx, xx, 'mahalanobis');
 %!test
