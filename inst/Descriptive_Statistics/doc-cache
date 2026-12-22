@@ -252,7 +252,7 @@ corr
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 3742
+# length: 3856
 statistics: rho = corr (x)
 statistics: rho = corr (x, y)
 statistics: rho = corr (..., name, value)
@@ -323,7 +323,9 @@ the diagonal one included, are NaN. Inf makes a Pearson
 coefficient NaN, while the rank coefficients order it like any other
 value.
 
-Two deviations from MATLAB. A character array is refused, where MATLAB
+Three deviations from MATLAB. A constant column always gives NaN,
+where MATLAB may give zero, depending on how the mean of the column rounds.
+A character array is refused, where MATLAB
 correlates the character codes; its acceptance there is incidental,
 correlation having no meaning for text. An array of more than two
 dimensions is refused, where MATLAB refuses most of them from inside a

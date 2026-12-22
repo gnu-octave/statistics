@@ -97,7 +97,9 @@
 ## coefficient @qcode{NaN}, while the rank coefficients order it like any other
 ## value.
 ##
-## Two deviations from MATLAB.  A character array is refused, where MATLAB
+## Three deviations from MATLAB.  A constant column always gives @qcode{NaN},
+## where MATLAB may give zero, depending on how the mean of the column rounds.
+## A character array is refused, where MATLAB
 ## correlates the character codes; its acceptance there is incidental,
 ## correlation having no meaning for text.  An array of more than two
 ## dimensions is refused, where MATLAB refuses most of them from inside a
@@ -169,6 +171,9 @@ function [rho, pval] = corr (x, varargin)
   if (! isempty (args))
     error (strcat ("corr: optional arguments must be 'Type', 'Rows',", ...
                    " 'Tail' or 'Weights' Name-Value pairs."));
+  endif
+  if (nargout > 1 && (iscomplex (x) || iscomplex (y)))
+    error ("corr: p-values cannot be computed for complex input.");
   endif
   type = matchopt_ (type, {'Pearson', 'Kendall', 'Spearman'}, 'Type');
   rowopt = matchopt_ (rowopt, {'all', 'complete', 'pairwise'}, 'Rows');
@@ -246,32 +251,41 @@ function [rho, pval] = corr_compute_ (x, b, symmetric, type, rowopt, tail, ...
   k2 = columns (b);
   rho = NaN (k1, k2);
   pval = NaN (k1, k2);
-  pairwise = strcmp (rowopt, 'pairwise');
-  for i = 1:k1
-    if (symmetric)
-      jj = i:k2;
-    else
-      jj = 1:k2;
+  ## Without pairwise deletion every column keeps the same rows, so the Pearson
+  ## coefficients of all pairs come from one matrix product.
+  if (strcmp (type, 'Pearson') && ! strcmp (rowopt, 'pairwise'))
+    rho = pearson_ (x, b, w);
+    if (needp && isempty (w))
+      pval = pearson_pval_ (rho, rows (x), tail);
     endif
-    for j = jj
-      a = x(:,i);
-      c = b(:,j);
-      wij = w;
-      if (pairwise)
-        keep = ! isnan (a) & ! isnan (c);
-        a = a(keep);
-        c = c(keep);
-        if (! isempty (wij))
-          wij = wij(keep);
+  else
+    pairwise = strcmp (rowopt, 'pairwise');
+    for i = 1:k1
+      if (symmetric)
+        jj = i:k2;
+      else
+        jj = 1:k2;
+      endif
+      for j = jj
+        a = x(:,i);
+        c = b(:,j);
+        wij = w;
+        if (pairwise)
+          keep = ! isnan (a) & ! isnan (c);
+          a = a(keep);
+          c = c(keep);
+          if (! isempty (wij))
+            wij = wij(keep);
+          endif
         endif
-      endif
-      [r, p] = corr_pair_ (a, c, type, tail, wij, needp);
-      rho(i,j) = r;
-      if (needp)
-        pval(i,j) = p;
-      endif
+        [r, p] = corr_pair_ (a, c, type, tail, wij, needp);
+        rho(i,j) = r;
+        if (needp)
+          pval(i,j) = p;
+        endif
+      endfor
     endfor
-  endfor
+  endif
   if (symmetric)
     rho = triu (rho) + triu (rho, 1)';
     ## A column correlates perfectly with itself unless it is degenerate,
@@ -295,7 +309,7 @@ function [r, p] = corr_pair_ (a, c, type, tail, w, needp)
   p = NaN;
   switch (type)
     case 'Pearson'
-      r = wpearson_ (a, c, w);
+      r = pearson_ (a, c, w);
       if (needp && isempty (w))
         p = pearson_pval_ (r, n, tail);
       endif
@@ -307,7 +321,7 @@ function [r, p] = corr_pair_ (a, c, type, tail, w, needp)
         ra = wtiedrank_ (a, w);
         rc = wtiedrank_ (c, w);
       endif
-      r = wpearson_ (ra, rc, w);
+      r = pearson_ (ra, rc, w);
       if (needp && isempty (w))
         p = spearman_pval_ (a, c, ra, rc, r, tail);
       endif
@@ -319,18 +333,32 @@ function [r, p] = corr_pair_ (a, c, type, tail, w, needp)
   endswitch
 endfunction
 
-## Pearson coefficient, weighted when W is given
-function r = wpearson_ (a, c, w)
+## Pearson coefficients of every column of A with every column of C, weighted
+## when W is given
+function r = pearson_ (a, c, w)
+  ac = center_ (full (a), w);
+  cc = center_ (full (c), w);
   if (isempty (w))
-    ac = a - mean (a);
-    cc = c - mean (c);
-    r = (ac' * cc) / sqrt ((ac' * ac) * (cc' * cc));
+    r = (ac' * cc) ./ sqrt (sumsq (ac, 1)' * sumsq (cc, 1));
   else
     w = w / sum (w);
-    ac = a - sum (w .* a);
-    cc = c - sum (w .* c);
-    r = sum (w .* ac .* cc) / sqrt (sum (w .* ac .^ 2) * sum (w .* cc .^ 2));
+    r = ((w .* ac).' * cc) ...
+        ./ sqrt (sum (w .* ac .^ 2, 1).' * sum (w .* cc .^ 2, 1));
   endif
+endfunction
+
+## Subtract the mean of each column.  A constant column becomes exactly zero,
+## where rounding in the mean could leave a residue, so that its coefficients
+## are NaN.
+function x = center_ (x, w)
+  if (isempty (w))
+    isconst = all (diff (x, 1, 1) == 0, 1);
+    x -= mean (x, 1);
+  else
+    isconst = all (diff (x(w > 0,:), 1, 1) == 0, 1);
+    x -= sum (w .* x, 1) / sum (w);
+  endif
+  x(:,isconst) = 0;
 endfunction
 
 ## Midranks under observation weights: an observation of weight two occupies
@@ -393,34 +421,33 @@ function tf = hasties_ (x)
   tf = numel (unique (x)) < numel (x);
 endfunction
 
-## Student's t p-value of a Pearson coefficient
+## Student's t p-values of Pearson coefficients
 function p = pearson_pval_ (r, n, tail)
-  if (n < 3 || isnan (r))
-    p = NaN;
+  p = NaN (size (r));
+  ok = ! isnan (r);
+  if (n < 3 || ! any (ok(:)))
     return;
   endif
   ## The two-sided probability comes from the incomplete beta function
   ## directly, which keeps its precision in the far tail where doubling a
-  ## computed t quantile does not.
+  ## computed t quantile does not.  Rounding may leave a perfect correlation
+  ## just beyond one.
   df = n - 2;
-  t = r * sqrt (df / (1 - r ^ 2));
-  two = betainc (df / (df + t ^ 2), df / 2, 0.5);
+  r = r(ok);
+  t = r .* sqrt (df ./ max (1 - r .^ 2, 0));
+  two = betainc (df ./ (df + t .^ 2), df / 2, 0.5);
   switch (tail)
     case 'both'
-      p = two;
+      p(ok) = two;
     case 'right'
-      p = ifelse_ (t >= 0, two / 2, 1 - two / 2);
+      two /= 2;
+      two(t < 0) = 1 - two(t < 0);
+      p(ok) = two;
     case 'left'
-      p = ifelse_ (t >= 0, 1 - two / 2, two / 2);
+      two /= 2;
+      two(t >= 0) = 1 - two(t >= 0);
+      p(ok) = two;
   endswitch
-endfunction
-
-function out = ifelse_ (cond, a, b)
-  if (cond)
-    out = a;
-  else
-    out = b;
-  endif
 endfunction
 
 ## Spearman p-value: exact below ten observations, else AS 89 without ties
@@ -707,9 +734,42 @@ endfunction
 %!test  # a row vector is one observation of several variables, as in MATLAB
 %! assert_equal (corr ([1 2 3]), NaN (3));
 %! assert_equal (corr (5), NaN);
+%!test  # the mean of a constant column may round
+%! [rho, pval] = corr ([0.1; 0.1; 0.1], [1; 2; 3]);
+%! assert_equal (rho, NaN);
+%! assert_equal (pval, NaN);
+%!assert_equal (corr (0.7 * ones (6, 1), (1:6)', 'Rows', 'pairwise'), NaN)
+%!assert_equal (corr ([0.1; 0.1; 0.1], [1; 2; 3], 'Weights', [3; 3; 7]), NaN)
+%!assert_equal (corr ([1; 0.1; 0.1], [1; 2; 3], 'Weights', [0; 1; 1]), NaN)
+%!test  # a perfect correlation may round to just beyond one
+%! x = [0.1; 0.4; 0.3; 0.9; 0.2; 0.7; 0.55];
+%! [rho, pval] = corr ([x, 3 * x, x / 7]);
+%! assert_equal (rho, ones (3), 1e-14);
+%! assert_equal (pval, eye (3), 1e-14);
+%!test
+%! x = [0.1; 0.4; 0.3; 0.9; 0.2; 0.7; 0.55];
+%! [rho, pval] = corr (x, 0.1 - 3 * x, 'Tail', 'right');
+%! assert_equal (rho, -1, 1e-14);
+%! assert_equal (pval, 1, 1e-14);
+%!test
+%! x = [0.1; 0.4; 0.3; 0.9; 0.2; 0.7; 0.55];
+%! [~, pval] = corr (x, 0.1 - 3 * x, 'Tail', 'left');
+%! assert_equal (pval, 0, 1e-14);
+%!test  # p-values of many columns
+%! x = sin ((1:50)' * (1:20));
+%! [rho, pval] = corr (x);
+%! assert_equal (size (pval), [20, 20]);
+%! assert_equal (diag (pval), ones (20, 1));
+%! [r, p] = corr (x(:,3), x(:,8));
+%! assert_equal ([rho(3,8), pval(3,8)], [r, p], 1e-14);
+%!test  # complex input
+%! rho = corr ([1+i; 2; 3-i; 5], [1; 2; 4; 3]);
+%! assert_equal (rho, 0.613794905523426 + 0.409196603682284i, 1e-14);
 
 ## Test input validation
 %!error <Invalid call to corr> corr ()
+%!error <corr: p-values cannot be computed for complex input.> ...
+%! [rho, pval] = corr ([1+i; 2; 3], [1; 2; 4]);
 %!error <corr: X must be a numeric or logical matrix.> corr ({1, 2, 3})
 %!error <corr: X must be a numeric or logical matrix.> corr ('abcde')
 %!error <corr: X must be a matrix or a vector.> corr (ones (2, 2, 2))
