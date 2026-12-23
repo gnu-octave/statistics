@@ -28,12 +28,12 @@
 ## each other have close values of it.  @var{idx} is a row vector of column
 ## indices, from the most important feature to the least; features of equal
 ## score keep their order.  @var{X} is a real matrix of type double or single,
-## and a row holding a NaN value is left out.
+## and a row holding a NaN value is left out; at least one row must remain.
 ##
 ## @code{[@var{idx}, @var{scores}] = fsulaplacian (@dots{})} also returns the
-## score of each feature, a row vector in the order of the columns, so that
-## @code{@var{scores}(@var{idx})} is in decreasing order.  A larger score marks
-## a more important feature.  A constant feature scores 0.
+## score of each feature, a row vector of the type of @var{X} in the order of
+## the columns, so that @code{@var{scores}(@var{idx})} is in decreasing order.
+## A larger score marks a more important feature.  A constant feature scores 0.
 ##
 ## The observations are the nodes of a similarity graph.  Each is joined to
 ## its @var{k} nearest neighbors, and to every other observation as near as
@@ -134,7 +134,6 @@ function [idx, scores] = fsulaplacian (X, varargin)
     error (strcat ("fsulaplacian: X must be a nonempty real matrix of", ...
                    " type double or single."));
   endif
-  X = double (X);
   p = columns (X);
   known = ! any (isnan (X), 2);
 
@@ -158,6 +157,9 @@ function [idx, scores] = fsulaplacian (X, varargin)
       error ("fsulaplacian: 'Similarity' must be symmetric.");
     endif
     S = double (Similarity);
+    if (isa (X, 'single'))
+      S = full (S);
+    endif
 
   else
     ## The distance and its parameter
@@ -208,6 +210,10 @@ function [idx, scores] = fsulaplacian (X, varargin)
     ## The observations used, their number of neighbors and the kernel scale
     X = X(known,:);
     n = rows (X);
+    if (n == 0)
+      error (strcat ("fsulaplacian: X is empty after rows with NaN", ...
+                     " values are removed."));
+    endif
     if (isempty (NumNeighbors))
       NumNeighbors = ceil (log (n));
     elseif (! (isnumeric (NumNeighbors) && isreal (NumNeighbors)
@@ -265,7 +271,7 @@ function [idx, scores] = fsulaplacian (X, varargin)
 
   ## The score of each feature, centered on its mean weighted by the degrees
   deg = full (sum (S, 2));
-  scores = zeros (1, p);
+  scores = zeros (1, p, class (X));
   for r = 1:p
     x = X(:,r);
     if (isempty (x) || all (x == x(1)) || ! (sum (deg) > 0))
@@ -417,10 +423,38 @@ endfunction
 %! assert_equal (s, [0.999999984541858, 0.999999966885859, ...
 %!                   0.999999999999959, 0.999999864929256], 1e-14);
 %! assert_equal (s, nthargout (2, @fsulaplacian, X13([1:3, 5:13],:)));
-%!test  # single precision
-%! s = nthargout (2, @fsulaplacian, single (X13), 'KernelScale', 10);
-%! assert_equal (s, nthargout (2, @fsulaplacian, X13, 'KernelScale', 10), ...
-%!               1e-6);
+## Single precision and data with few or no usable rows
+%!test  # single data gives single scores
+%! [~, s] = fsulaplacian (single (X13), 'KernelScale', 10);
+%! assert_equal (class (s), 'single');
+%! assert_equal (s, single ([0.45701390504837, 0.54783147573471, ...
+%!                           0.94086182117462, 0.44622325897217]), 1e-6);
+%!test  # single data with a given similarity matrix, full or sparse
+%! S = exp (-(squareform (pdist (X13)) / 10) .^ 2);
+%! [~, s] = fsulaplacian (single (X13), 'Similarity', S);
+%! assert_equal (class (s), 'single');
+%! assert_equal (s, single ([0.362270713, 0.321817786, ...
+%!                           0.850602627, 0.263097703]), 1e-6);
+%! [~, r] = fsulaplacian (single (X13), 'Similarity', sparse (S));
+%! assert_equal (r, s, 1e-6);
+%!test  # a single option leaves double data double
+%! [~, s] = fsulaplacian (X13, 'KernelScale', single (10));
+%! assert_equal (class (s), 'double');
+%! assert_equal (s, [0.457013938536843, 0.547831481804042, ...
+%!                   0.940861806583231, 0.446223237875537], 1e-6);
+%!test  # 'auto' takes single data
+%! Xs = single (X13);
+%! [~, s] = fsulaplacian (Xs, 'KernelScale', 'auto');
+%! [~, r] = fsulaplacian (Xs, 'KernelScale', median (pdist (Xs)));
+%! assert_equal (class (s), 'single');
+%! assert_equal (s, r, 1e-6);
+%!test  # one single observation scores single zeros
+%! [~, s] = fsulaplacian (single (X13(1,:)));
+%! assert_equal (s, single ([0, 0, 0, 0]));
+%!test  # one usable row is enough
+%! [idx, s] = fsulaplacian ([1, 2; NaN, 3]);
+%! assert_equal (idx, [1, 2]);
+%! assert_equal (s, [0, 0]);
 
 ## Test input validation
 %!error<Invalid call to fsulaplacian> fsulaplacian ()
@@ -434,6 +468,8 @@ endfunction
 %! fsulaplacian (int8 (ones (3, 2)))
 %!error<fsulaplacian: X must be a nonempty real matrix of type double or single.> ...
 %! fsulaplacian ([])
+%!error<fsulaplacian: X is empty after rows with NaN values are removed.> ...
+%! fsulaplacian (NaN (3, 2))
 %!error<fsulaplacian: 'Similarity' cannot be given with other options.> ...
 %! fsulaplacian (ones (3, 2), 'Similarity', eye (3), 'NumNeighbors', 2)
 %!error<fsulaplacian: X must hold no NaN value when 'Similarity' is given.> ...
