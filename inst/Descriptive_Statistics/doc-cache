@@ -1872,7 +1872,7 @@ trimmean
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 2443
+# length: 2496
 statistics: m = trimmean (x, p)
 statistics: m = trimmean (x, p, flag)
 statistics: m = trimmean (..., 'all')
@@ -1932,6 +1932,8 @@ x is a 2-by-3-by-4 array, then mean (x, [1 2]) returns a
 elements on the corresponding page of x. If vecdim indexes all
 dimensions of x, then it is equivalent to mean (x, "all").
 Any dimension in vecdim greater than ndims (x) is ignored.
+
+flag and 'all' can also be given as string scalars.
 
 See also:
 mean

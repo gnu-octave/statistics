@@ -80,6 +80,8 @@
 ## dimensions of @var{x}, then it is equivalent to @code{mean (@var{x}, "all")}.
 ## Any dimension in @var{vecdim} greater than @code{ndims (@var{x})} is ignored.
 ##
+## @var{flag} and @qcode{'all'} can also be given as string scalars.
+##
 ## @seealso{mean}
 ## @end deftypefn
 
@@ -100,6 +102,14 @@ function m = trimmean (x, p, varargin)
   if (! isscalar (p) || ! isreal (p) || p < 0 || p >= 100)
     error ("trimmean: PERCENT must be a real scalar in the range [0, 100).");
   endif
+
+  ## Take a string scalar as a character vector
+  for i = 1:numel (varargin)
+    if (isstring (varargin{i}) && isscalar (varargin{i})
+                               && ! ismissing (varargin{i}))
+      varargin{i} = char (varargin{i});
+    endif
+  endfor
 
   ## Parse extra arguments
   if (nargin < 3)
@@ -394,6 +404,12 @@ endfunction
 
 ## Test single X
 %!assert_equal (trimmean (single ([1 2; 3 4]), 10, 3), single ([1 2; 3 4]))
+%!test  # FLAG and 'all' as string scalars
+%! x = [1, 2, 3; 4, 5, 100];
+%! assert_equal (trimmean (x, 30, string ('all')), 3.5);
+%! assert_equal (trimmean (x(:), 30, string ('floor')), 115 / 6, 1e-14);
+%! assert_equal (trimmean (x, 30, string ('weighted'), string ('all')), ...
+%!               5.7380952380952372, 1e-14);
 
 ## Test input validation
 %!error<Invalid call to trimmean.  Correct usage is:> trimmean (1)
@@ -426,6 +442,10 @@ endfunction
 %!error<trimmean: invalid FLAG argument.> trimmean ([1 2 3 4], 10, {}, 1)
 %!error<trimmean: DIM must be a positive integer scalar or vector.> ...
 %! trimmean ([1 2 3 4], 10, -1)
+%!error<trimmean: invalid FLAG argument.> ...
+%! trimmean ([1 2 3 4], 10, string (missing), 1)
+%!error<trimmean: DIM must be a positive integer scalar or vector.> ...
+%! trimmean ([1 2 3 4], 10, string ({'all', 'all'}))
 %!error<trimmean: DIM must be a positive integer scalar or vector.> ...
 %! trimmean ([1 2 3 4], 10, 'floor', -1)
 %!error<trimmean: DIM must be a positive integer scalar or vector.> ...
