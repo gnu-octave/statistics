@@ -50087,7 +50087,7 @@ fsulaplacian
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 3693
+# length: 3740
 statistics: idx = fsulaplacian (X)
 statistics: idx = fsulaplacian (X, name, value)
 statistics: [idx, scores] = fsulaplacian (...)
@@ -50099,12 +50099,12 @@ observations, its rows: a feature ranks high when observations close to
 each other have close values of it. idx is a row vector of column
 indices, from the most important feature to the least; features of equal
 score keep their order. X is a real matrix of type double or single,
-and a row holding a NaN value is left out.
+and a row holding a NaN value is left out; at least one row must remain.
 
 [idx, scores] = fsulaplacian (...) also returns the
-score of each feature, a row vector in the order of the columns, so that
-scores(idx) is in decreasing order. A larger score marks
-a more important feature. A constant feature scores 0.
+score of each feature, a row vector of the type of X in the order of
+the columns, so that scores(idx) is in decreasing order.
+A larger score marks a more important feature. A constant feature scores 0.
 
 The observations are the nodes of a similarity graph. Each is joined to
 its k nearest neighbors, and to every other observation as near as

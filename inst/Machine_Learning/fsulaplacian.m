@@ -134,6 +134,8 @@ function [idx, scores] = fsulaplacian (X, varargin)
     error (strcat ("fsulaplacian: X must be a nonempty real matrix of", ...
                    " type double or single."));
   endif
+  cls = class (X);
+  X = double (X);
   p = columns (X);
   known = ! any (isnan (X), 2);
 
@@ -157,9 +159,6 @@ function [idx, scores] = fsulaplacian (X, varargin)
       error ("fsulaplacian: 'Similarity' must be symmetric.");
     endif
     S = double (Similarity);
-    if (isa (X, 'single'))
-      S = full (S);
-    endif
 
   else
     ## The distance and its parameter
@@ -271,7 +270,7 @@ function [idx, scores] = fsulaplacian (X, varargin)
 
   ## The score of each feature, centered on its mean weighted by the degrees
   deg = full (sum (S, 2));
-  scores = zeros (1, p, class (X));
+  scores = zeros (1, p);
   for r = 1:p
     x = X(:,r);
     if (isempty (x) || all (x == x(1)) || ! (sum (deg) > 0))
@@ -284,6 +283,7 @@ function [idx, scores] = fsulaplacian (X, varargin)
     endif
   endfor
 
+  scores = cast (scores, cls);
   [~, idx] = sort (scores, 'descend');
 
 endfunction
@@ -448,6 +448,15 @@ endfunction
 %! [~, r] = fsulaplacian (Xs, 'KernelScale', median (pdist (Xs)));
 %! assert_equal (class (s), 'single');
 %! assert_equal (s, r, 1e-6);
+%!test  # large single data does not overflow
+%! [idx, s] = fsulaplacian (single (X13 * 1e20), 'KernelScale', 1e21);
+%! assert_equal (idx, [3, 2, 1, 4]);
+%! assert_equal (s, single ([0.45701390504837, 0.54783147573471, ...
+%!                           0.94086182117462, 0.44622325897217]), 1e-6);
+%!test  # equal single scores keep the order of the columns
+%! [idx, s] = fsulaplacian (single (X13(1:2,:)), 'KernelScale', 10);
+%! assert_equal (idx, [1, 2, 3, 4]);
+%! assert_equal (s, single (0.628887698070296 * ones (1, 4)), 1e-6);
 %!test  # one single observation scores single zeros
 %! [~, s] = fsulaplacian (single (X13(1,:)));
 %! assert_equal (s, single ([0, 0, 0, 0]));
