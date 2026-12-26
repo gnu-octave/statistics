@@ -250,7 +250,7 @@ function [Fout, x, Flo, Fup] = ecdf (y, varargin)
     h = stairs (ax, x , [F, Flo, Fup]);
     xlabel (ax, 'x');
     ylabel (ax, fdisp);
-    title ('ecdf');
+    title (ax, 'ecdf');
   else
     Fout = F;
   endif
@@ -366,4 +366,17 @@ endfunction
 %!   assert_equal (numel (get (ax, 'children')), 3);
 %! unwind_protect_cleanup
 %!   close (hf);
+%! end_unwind_protect
+%!test  # the title goes to the given axes, in another figure too
+%! hf1 = figure ('visible', 'off');
+%! hf2 = figure ('visible', 'off');
+%! unwind_protect
+%!   ax1 = axes ('parent', hf1);
+%!   ax2 = axes ('parent', hf2);
+%!   ecdf (ax1, [2, 3, 4]);
+%!   assert_equal (get (get (ax1, 'title'), 'string'), 'ecdf');
+%!   assert_equal (isempty (get (get (ax2, 'title'), 'string')), true);
+%! unwind_protect_cleanup
+%!   close (hf1);
+%!   close (hf2);
 %! end_unwind_protect
