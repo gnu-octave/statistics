@@ -229,7 +229,8 @@ function [idx, dist] = knnsearch (X, Y, varargin)
     endif
   endif
   if (! isempty (C))
-    if (! strcmp (Distance, 'mahalanobis') || ! ismatrix (C) || ! isnumeric (C))
+    if (! strcmpi (Distance, 'mahalanobis') || ! ismatrix (C)
+                                            || ! isnumeric (C))
       error (strcat ("knnsearch: invalid value in Cov, Cov can only", ...
                      " be given for mahalanobis distance."));
     endif
@@ -804,6 +805,11 @@ endfunction
 %! Xg(7, 1) = NaN;  Xg(30, 2) = NaN;  Xg(45, :) = NaN;
 %! idx = knnsearch (Xg, [NaN, 10], 'K', 2, 'IncludeTies', true);
 %! assert_equal (idx, {[1, 2]});
+%!test  # the metric in any letter case with 'Cov'
+%! [idx, D] = knnsearch ([0, 0; 3, 4; 1, 1], [0, 0], 'K', 3, ...
+%!                        'Distance', 'Mahalanobis', 'Cov', [4, 0; 0, 1]);
+%! assert_equal (idx, [1, 3, 2]);
+%! assert_equal (D, [0, 1.118033988749895, 4.272001872658765], 1e-14);
 
 ## Test input validation
 ## Neighbours at equal distance come in row order, as R2024a returns them,

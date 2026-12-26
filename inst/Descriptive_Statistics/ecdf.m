@@ -138,6 +138,7 @@ function [Fout, x, Flo, Fup] = ecdf (y, varargin)
           if (sum (strcmpi (fname, {'cdf', 'survivor', 'cumulative hazard'})) < 1)
             error ("ecdf: wrong function name.");
           endif
+          fname = lower (fname);
         case 'bounds'
           bound = prop{2};
           ## Check for valid bounds option
@@ -294,19 +295,30 @@ endfunction
 %!         'Location', 'northeast');
 %! hold off
 
-## Test input
-%!error ecdf ();
-%!error ecdf (randi (15,2));
-%!error ecdf ([3,2,4,3+2i,5]);
-%!error kstest ([2,3,4,5,6],'tail');
-%!error kstest ([2,3,4,5,6],'tail', 'whatever');
-%!error kstest ([2,3,4,5,6],'function', '');
-%!error kstest ([2,3,4,5,6],'badoption', 0.51);
-%!error kstest ([2,3,4,5,6],'tail', 0);
-%!error kstest ([2,3,4,5,6],'alpha', 0);
-%!error kstest ([2,3,4,5,6],'alpha', NaN);
-%!error kstest ([NaN,NaN,NaN,NaN,NaN],'tail', 'unequal');
-%!error kstest ([2,3,4,5,6],'alpha', 0.05, 'CDF', [2,3,4;1,3,4;1,2,1]);
+## Test input validation
+%!error<ecdf: Y must be a vector of real numbers.> ecdf (ones (2))
+%!error<ecdf: Y must be a vector of real numbers.> ecdf ([3, 2, 4, 3+2i, 5])
+%!error<ecdf: optional parameters must be in name/value pairs.> ...
+%! ecdf ([2, 3, 4], 'Alpha', 0.05, 'Bounds')
+%!error<ecdf: censoring data mismatch Y vector.> ...
+%! ecdf ([2, 3, 4], 'Censoring', [0; 1])
+%!error<ecdf: frequency data mismatch Y vector.> ...
+%! ecdf ([2, 3, 4], 'Frequency', [1; 2])
+%!error<ecdf: alpha must be a numeric scalar in the range \(0,1\).> ...
+%! ecdf ([2, 3, 4], 'Alpha', 0)
+%!error<ecdf: alpha must be a numeric scalar in the range \(0,1\).> ...
+%! ecdf ([2, 3, 4], 'Alpha', 1)
+%!error<ecdf: alpha must be a numeric scalar in the range \(0,1\).> ...
+%! ecdf ([2, 3, 4], 'Alpha', [0.05, 0.1])
+%!error<ecdf: alpha must be a numeric scalar in the range \(0,1\).> ...
+%! ecdf ([2, 3, 4], 'Alpha', '0.05')
+%!error<ecdf: wrong function name.> ...
+%! ecdf ([2, 3, 4], 'Function', 'pdf')
+%!error<ecdf: wrong bounds.> ...
+%! ecdf ([2, 3, 4], 'Bounds', 'yes')
+%!error<ecdf: unknown option Tail> ...
+%! ecdf ([2, 3, 4], 'Tail', 0.51)
+%!error<ecdf: not enough data.> ecdf ([NaN, NaN, NaN])
 
 ## Test output against MATLAB results
 %!test
@@ -333,3 +345,8 @@ endfunction
 %! unwind_protect_cleanup
 %!   close (hf);
 %! end_unwind_protect
+%!test  # the function name in any letter case
+%! F = ecdf ([1, 2, 3, 4], 'Function', 'Survivor');
+%! assert_equal (F, [1; 0.75; 0.5; 0.25; 0], 1e-15);
+%! F = ecdf ([1, 2, 3, 4], 'Function', 'Cumulative Hazard');
+%! assert_equal (F, [0; 1/4; 7/12; 13/12; 25/12], 1e-15);

@@ -213,7 +213,8 @@ function [idx, dist] = rangesearch (X, Y, r, varargin)
     endif
   endif
   if (! isempty (C))
-    if (! strcmp (Distance, 'mahalanobis') || ! ismatrix (C) || ! isnumeric (C))
+    if (! strcmpi (Distance, 'mahalanobis') || ! ismatrix (C)
+                                            || ! isnumeric (C))
       error (strcat ("rangesearch: invalid value in Cov, Cov can only", ...
                      " be given for mahalanobis distance."));
     endif
@@ -484,6 +485,11 @@ endfunction
 %!                         'NSMethod', 'exhaustive');
 %! assert_equal (idx, {zeros(1, 0)});
 %! assert_equal (D, {zeros(1, 0)});
+%!test  # the metric in any letter case with 'Cov'
+%! [idx, D] = rangesearch ([0, 0; 3, 4; 1, 1], [0, 0], 2, ...
+%!                          'Distance', 'Mahalanobis', 'Cov', [4, 0; 0, 1]);
+%! assert_equal (idx, {[1, 3]});
+%! assert_equal (D, {[0, 1.118033988749895]}, 1e-14);
 
 ## Test input validation
 %!error<rangesearch: too few input arguments.> rangesearch (1)

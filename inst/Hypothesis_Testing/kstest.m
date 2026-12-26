@@ -145,7 +145,8 @@ function [H, pValue, ksstat, cV] = kstest (x, varargin)
   if (! isa (tail, 'char'))
     error ("kstest: tail argument must be a string.");
   elseif (sum (strcmpi (tail, {'unequal', 'larger', 'smaller'})) < 1)
-    error ("kstest: tail value must be either 'both', right' or 'left'.");
+    error (strcat ("kstest: tail value must be either", ...
+                   " 'unequal', 'larger' or 'smaller'."));
   endif
   tail = lower (tail);
 
@@ -392,7 +393,7 @@ endfunction
 %! kstest ([2, 3, 4, 5, 6], 'alpha', NaN)
 %!error<kstest: tail argument must be a string.> ...
 %! kstest ([2, 3, 4, 5, 6], 'tail', 0)
-%!error<kstest: tail value must be either 'both', right' or 'left'.> ...
+%!error<kstest: tail value must be either 'unequal', 'larger' or 'smaller'.> ...
 %! kstest ([2,3,4,5,6], 'tail', 'whatever')
 %!error<kstest: invalid function handle.> ...
 %! kstest ([1, 2, 3, 4, 5], 'CDF', @(x) repmat (x, 2, 3))
