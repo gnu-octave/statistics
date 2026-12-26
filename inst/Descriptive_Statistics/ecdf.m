@@ -72,26 +72,20 @@ function [Fout, x, Flo, Fup] = ecdf (y, varargin)
   ## Check for valid input arguments
   narginchk (1, Inf);
   ## Parse input arguments
-  if (nargin == 1)
-    ax = [];
-    if (! isvector (y) || ! isreal (y))
-      error ("ecdf: Y must be a vector of real numbers.");
-    endif
-    ##x = varargin{1};
-  else
-    ## ax = y;
-    ## Check that ax is a valid axis handle
-    try
-      isstruct (get (y));
-      ax = y;
+  ax = [];
+  if (isscalar (y) && isaxes (y))
+    ax = y;
+    y = [];
+    if (! isempty (varargin))
       y = varargin{1};
-      varargin{1} = [];
-    catch
-      ##error ("ecdf: invalid handle %f.", ax);
-      ax = [];
-    end_try_catch
-    #y = varargin{1};
-    #varargin{1} = [];
+      varargin(1) = [];
+    endif
+  endif
+  if (! isvector (y) || ! isreal (y))
+    error ("ecdf: Y must be a vector of real numbers.");
+  endif
+  if (mod (numel (varargin), 2) != 0 || ! iscellstr (varargin(1:2:end)))
+    error ("ecdf: optional parameters must be in name/value pairs.");
   endif
   ## Make y a column vector
   x = y(:);
@@ -102,57 +96,54 @@ function [Fout, x, Flo, Fup] = ecdf (y, varargin)
   fname = 'cdf';
   bound = 'off';
   ## Check for remaining varargins and parse extra parameters
-  if (length (varargin) > 0 && mod (numel (varargin), 2) == 0)
-    [~, prop] = parseparams (varargin);
-    while (! isempty (prop))
-      switch (lower (prop{1}))
-        case 'censoring'
-          cens = prop{2};
-          ## Check for valid input
-          if (! isequal (size (x), size (cens)))
-            error ("ecdf: censoring data mismatch Y vector.");
-          endif
-          ## Make double in case censoring data is logical
-          if (islogical (cens))
-            cens = double (cens);
-          endif
-        case 'frequency'
-          freq = prop{2};
-          ## Check for valid input
-          if (! isequal (size (x), size (freq)))
-            error ("ecdf: frequency data mismatch Y vector.");
-          endif
-          ## Make double in case frequency data is logical
-          if (islogical (freq))
-            freq = double (freq);
-          endif
-        case 'alpha'
-          alpha = prop{2};
-          ## Check for valid alpha value
-          if (numel (alpha) != 1 || ! isnumeric (alpha) || alpha <= 0 || alpha >= 1)
-            error ("ecdf: alpha must be a numeric scalar in the range (0,1).");
-          endif
-        case 'function'
-          fname = prop{2};
-          ## Check for valid function name option
-          if (sum (strcmpi (fname, {'cdf', 'survivor', 'cumulative hazard'})) < 1)
-            error ("ecdf: wrong function name.");
-          endif
-          fname = lower (fname);
-        case 'bounds'
-          bound = prop{2};
-          ## Check for valid bounds option
-          if (! (strcmpi (bound, 'off') || strcmpi (bound, 'on')))
-            error ("ecdf: wrong bounds.");
-          endif
-        otherwise
-          error ("ecdf: unknown option %s", prop{1});
-      endswitch
-      prop = prop(3:end);
-    endwhile
-  elseif nargin > 2
-    error ("ecdf: optional parameters must be in name/value pairs.");
-  endif
+  prop = varargin;
+  while (! isempty (prop))
+    switch (lower (prop{1}))
+      case 'censoring'
+        cens = prop{2};
+        ## Check for valid input
+        if (! isequal (size (x), size (cens)))
+          error ("ecdf: censoring data mismatch Y vector.");
+        endif
+        ## Make double in case censoring data is logical
+        if (islogical (cens))
+          cens = double (cens);
+        endif
+      case 'frequency'
+        freq = prop{2};
+        ## Check for valid input
+        if (! isequal (size (x), size (freq)))
+          error ("ecdf: frequency data mismatch Y vector.");
+        endif
+        ## Make double in case frequency data is logical
+        if (islogical (freq))
+          freq = double (freq);
+        endif
+      case 'alpha'
+        alpha = prop{2};
+        ## Check for valid alpha value
+        if (! (isnumeric (alpha) && isreal (alpha) && isscalar (alpha)
+               && alpha > 0 && alpha < 1))
+          error ("ecdf: alpha must be a numeric scalar in the range (0,1).");
+        endif
+      case 'function'
+        fname = prop{2};
+        ## Check for valid function name option
+        if (sum (strcmpi (fname, {'cdf', 'survivor', 'cumulative hazard'})) < 1)
+          error ("ecdf: wrong function name.");
+        endif
+        fname = lower (fname);
+      case 'bounds'
+        bound = prop{2};
+        ## Check for valid bounds option
+        if (! (strcmpi (bound, 'off') || strcmpi (bound, 'on')))
+          error ("ecdf: wrong bounds.");
+        endif
+      otherwise
+        error ("ecdf: unknown option %s", prop{1});
+    endswitch
+    prop = prop(3:end);
+  endwhile
   ## Remove NaNs from data
   rn = ! isnan (x) & ! isnan (cens) & freq > 0;
   x = x(rn);
@@ -298,8 +289,17 @@ endfunction
 ## Test input validation
 %!error<ecdf: Y must be a vector of real numbers.> ecdf (ones (2))
 %!error<ecdf: Y must be a vector of real numbers.> ecdf ([3, 2, 4, 3+2i, 5])
+%!error<ecdf: Y must be a vector of real numbers.> ...
+%! ecdf (ones (2), 'Alpha', 0.05)
+%!error<ecdf: Y must be a vector of real numbers.> ...
+%! ecdf ([3, 2, 4, 3+2i, 5], 'Alpha', 0.05)
+%!error<ecdf: Y must be a vector of real numbers.> ecdf ([], 'Alpha', 0.05)
+%!error<ecdf: optional parameters must be in name/value pairs.> ...
+%! ecdf ([2, 3, 4], 'Alpha')
 %!error<ecdf: optional parameters must be in name/value pairs.> ...
 %! ecdf ([2, 3, 4], 'Alpha', 0.05, 'Bounds')
+%!error<ecdf: optional parameters must be in name/value pairs.> ...
+%! ecdf ([2, 3, 4], 5, 6)
 %!error<ecdf: censoring data mismatch Y vector.> ...
 %! ecdf ([2, 3, 4], 'Censoring', [0; 1])
 %!error<ecdf: frequency data mismatch Y vector.> ...
@@ -308,6 +308,10 @@ endfunction
 %! ecdf ([2, 3, 4], 'Alpha', 0)
 %!error<ecdf: alpha must be a numeric scalar in the range \(0,1\).> ...
 %! ecdf ([2, 3, 4], 'Alpha', 1)
+%!error<ecdf: alpha must be a numeric scalar in the range \(0,1\).> ...
+%! ecdf ([2, 3, 4], 'Alpha', NaN)
+%!error<ecdf: alpha must be a numeric scalar in the range \(0,1\).> ...
+%! ecdf ([2, 3, 4], 'Alpha', 0.05+0.01i)
 %!error<ecdf: alpha must be a numeric scalar in the range \(0,1\).> ...
 %! ecdf ([2, 3, 4], 'Alpha', [0.05, 0.1])
 %!error<ecdf: alpha must be a numeric scalar in the range \(0,1\).> ...
@@ -350,3 +354,16 @@ endfunction
 %! assert_equal (F, [1; 0.75; 0.5; 0.25; 0], 1e-15);
 %! F = ecdf ([1, 2, 3, 4], 'Function', 'Cumulative Hazard');
 %! assert_equal (F, [0; 1/4; 7/12; 13/12; 25/12], 1e-15);
+%!test  # Y of a single 0 is data, not a graphics handle
+%! [F, x] = ecdf (0, 'Alpha', 0.05);
+%! assert_equal (F, [0; 1]);
+%! assert_equal (x, [0; 0]);
+%!test  # options after the axes
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   ax = axes ('parent', hf);
+%!   ecdf (ax, [2, 3, 4], 'Bounds', 'on');
+%!   assert_equal (numel (get (ax, 'children')), 3);
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
