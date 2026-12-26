@@ -116,6 +116,7 @@ function [h, p, stats] = fishertest (x, varargin)
           if (! any (strcmpi (tail, {'both', 'left', 'right'})))
             error ("fishertest: invalid value for tail.");
           endif
+          tail = lower (tail);
         otherwise
           error ("fishertest: invalid name for optional arguments.");
       endswitch
@@ -203,6 +204,13 @@ endfunction
 %! assert_equal (pval, 0.08080808080808080, 1e-14);
 %! assert_equal (stats.OddsRatio, 0);
 %! assert_equal (stats.ConfidenceInterval, [-Inf, Inf])
+%!test
+%! x = [3, 4; 5, 0];
+%! for tail = {'both', 'left', 'right'}
+%!   [h, p, stats] = fishertest (x, 'tail', tail{1});
+%!   [H, P, STATS] = fishertest (x, 'tail', upper (tail{1}));
+%!   assert_equal ({H, P, STATS}, {h, p, stats});
+%! endfor
 
 
 ## Test input validation

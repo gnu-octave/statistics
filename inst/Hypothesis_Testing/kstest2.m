@@ -110,6 +110,7 @@ function [H, pValue, ks2stat] = kstest2 (x1, x2, varargin)
     error (strcat ("kstest2: tail value must be either", ...
                    " 'unequal', 'larger' or 'smaller'."));
   endif
+  tail = lower (tail);
   ## Make x1 and x2 column vectors
   x1 = x1(:);
   x2 = x2(:);
@@ -189,3 +190,10 @@ endfunction
 %! [h, p] = kstest2 (grades(:,1), grades(:,2), 'tail', 'smaller', 'alpha', 0.1);
 %! assert_equal (h, true);
 %! assert_equal (p, 0.06115357930171663, 1e-14);
+%!test
+%! load examgrades
+%! for tail = {'unequal', 'larger', 'smaller'}
+%!   [h, p, k] = kstest2 (grades(:,1), grades(:,2), 'tail', tail{1});
+%!   [H, P, K] = kstest2 (grades(:,1), grades(:,2), 'tail', upper (tail{1}));
+%!   assert_equal ({H, P, K}, {h, p, k});
+%! endfor

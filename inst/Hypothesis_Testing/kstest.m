@@ -147,6 +147,7 @@ function [H, pValue, ksstat, cV] = kstest (x, varargin)
   elseif (sum (strcmpi (tail, {'unequal', 'larger', 'smaller'})) < 1)
     error ("kstest: tail value must be either 'both', right' or 'left'.");
   endif
+  tail = lower (tail);
 
   ## Remove NaNs, get sample size and compute empirical cdf
   x(isnan (x)) = [];
@@ -436,3 +437,11 @@ endfunction
 %! assert_equal (p, 5.085438806199252e-05, 1e-14);
 %! assert_equal (k, 0.2197, 1e-4);
 %! assert_equal (c, 0.1207, 1e-4);
+%!test
+%! load stockreturns
+%! x = stocks(:,3);
+%! for tail = {'unequal', 'larger', 'smaller'}
+%!   [h, p, k, c] = kstest (x, 'Tail', tail{1});
+%!   [H, P, K, C] = kstest (x, 'Tail', upper (tail{1}));
+%!   assert_equal ({H, P, K, C}, {h, p, k, c});
+%! endfor

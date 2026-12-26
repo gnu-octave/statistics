@@ -154,11 +154,13 @@ function [p, h, stats] = ranksum(x, y, varargin)
           error (strcat ("ranksum: 'method' must be 'exact',", ...
                          " 'approximate' or 'oldexact'."));
         endif
+        method = lower (method);
       case 'tail'
         tail = value;
         if ! any (strcmpi (tail, {'both', 'right', 'left'}))
           error ("ranksum: 'tail' must be 'both', 'right' or 'left'.");
         endif
+        tail = lower (tail);
       case 'confidenceintervaltype'
         citype = value;
         if (! any (strcmpi (citype, {'exact', 'bootstrap'})))
@@ -407,6 +409,17 @@ endfunction
 %!                          'NumBootstraps', 200, 'Resampling', 'stratified');
 %! ci = stats.RankBiserialCI;
 %! assert_equal ([ci(1) <= ci(2), ci(1) >= -1, ci(2) <= 1], true (1, 3));
+%!test
+%! x = [1, 3, 4, 7, 8];
+%! y = [2, 5, 6, 9, 10, 11];
+%! for method = {'exact', 'approximate', 'oldexact'}
+%!   for tail = {'both', 'left', 'right'}
+%!     [p, h, stats] = ranksum (x, y, 'method', method{1}, 'tail', tail{1});
+%!     [P, H, STATS] = ranksum (x, y, 'method', upper (method{1}), ...
+%!                              'tail', upper (tail{1}));
+%!     assert_equal ({P, H, STATS}, {p, h, stats});
+%!   endfor
+%! endfor
 
 %!error<ranksum: 'ConfidenceIntervalType' must be 'exact' or 'bootstrap'.> ...
 %! ranksum ([1, 2, 3], [4, 5, 6], 'ConfidenceIntervalType', 'none')
