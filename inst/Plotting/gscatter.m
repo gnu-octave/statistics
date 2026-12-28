@@ -224,8 +224,8 @@ function h = gscatter (varargin)
             'markersize', g_size(i), 'color', g_col(i,:), 'marker', g_sym(i));
   endfor
   if (do_legend)
-    if (isnumeric (g_names))
-      g_names = num2str (g_names);
+    if (isnumeric (g_names) || islogical (g_names))
+      g_names = strtrim (cellstr (num2str (g_names(:))));
     endif
     warning ("off", 'Octave:legend:unimplemented-location', 'local');
     legend (hax, h(:), cellstr (g_names), 'location', 'best');
@@ -296,6 +296,17 @@ endfunction
 %!   h = gscatter (1:3, 1:3, [4, 5, 5]);
 %!   assert_equal (get (legend (), 'string')(:), {'4'; '5'});
 %!   assert_equal (get (h(:), 'displayname'), {'4'; '5'});
+%! unwind_protect_cleanup
+%!   close (hf);
+%! end_unwind_protect
+
+%!test  # logical and numeric groups are named by their values, as in MATLAB
+%! hf = figure ('visible', 'off');
+%! unwind_protect
+%!   gscatter (1:4, 1:4, [true, false, true, true]);
+%!   assert_equal (get (legend (), 'string')(:), {'0'; '1'});
+%!   gscatter (1:4, 1:4, [2, 10, 2, 10]);
+%!   assert_equal (get (legend (), 'string')(:), {'2'; '10'});
 %! unwind_protect_cleanup
 %!   close (hf);
 %! end_unwind_protect

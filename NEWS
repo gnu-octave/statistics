@@ -622,7 +622,8 @@
  ** gscatter:
     an axes given as first argument works, where it raised an error; hold
     stays on where it was on, and the legend names only the groups of the
-    call.
+    call; a logical G is named 0 and 1 in the legend, as in MATLAB, where it
+    had no legend.
 
  ** knnsearch, rangesearch:
     'Mahalanobis' given with 'Cov' is taken in any letter case, where a
