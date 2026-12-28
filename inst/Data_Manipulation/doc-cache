@@ -908,7 +908,7 @@ rmmissing
 # name: <cell-element>
 # type: sq_string
 # elements: 1
-# length: 2028
+# length: 2093
 statistics: R = rmmissing (A)
 statistics: R = rmmissing (A, dim)
 statistics: R = rmmissing (..., Name, Value)
@@ -936,7 +936,8 @@ returns R == A and an all-false TF.
 Given an input matrix (2-D array) A, R = rmmissing
 (A, dim) further specifies whether rows or columns containing
 missing data are removed from the output R based on the value of
-dim, which must be either 1 or 0.
+dim, which must be either 1 or 2. A vector is then treated as a matrix
+with one row or one column.
 
 1: remove rows.
 
