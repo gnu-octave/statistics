@@ -31,15 +31,11 @@ Data Manipulation
  crosstab
  datasample
  dummyvar
- fillmissing
  grp2idx
- ismissing
  isoutlier
  multiway
  normalise_distribution
  randsample
- rmmissing
- standardizeMissing
  tiedrank
 Hypothesis Testing
  adtest
@@ -519,7 +515,6 @@ I/O
 Utilities
  cholcov
  logit
- makima
  probit
  statget
  statset
