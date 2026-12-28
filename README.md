@@ -88,6 +88,8 @@ Requests for missing functions are no longer taken up by the maintainer, and the
 
 ## 6. Contribute
 
+**Until Octave 12 is released,** the `main` branch needs a development build of Octave 12, and the automatic tests are switched off. Pull requests are still welcome, but reviews may take longer. Please mention the version of Octave you tested your change with. Changes to how functions handle `string` input are best left until after the release, as this part is being reworked.
+
 The **statistics** package is **open source** and everyone is welcome to contribute. Pull requests that fix a bug, correct an incompatibility with MATLAB, or add a missing function within the scope of the package are reviewed as they come.
 
 To contribute, [fork](https://github.com/gnu-octave/statistics/fork) this repository, make your changes on a branch, and open a [pull request](https://github.com/gnu-octave/statistics/pulls). Alternatively, you may open an issue and attach a git patch file, which the maintainer will apply.
