@@ -32,6 +32,8 @@ As of 26.08.2026, landmarked by [release 1.9.0](https://github.com/gnu-octave/st
 
 As of 30.09.2026, landmarked by [release 2.0.0](https://github.com/gnu-octave/statistics/releases/tag/release-2.0.0) and exactly four years after [release 1.5.0](https://github.com/gnu-octave/statistics/releases/tag/release-1.5.0), the first release made from GitHub, the long-term objective of MATLAB compatibility set out with the move to GitHub is concluded. During the year since release 1.7.6, after 1106 individual commits, 154 merged PRs, and 67 closed issues, 12 package releases were made, bringing the total since the move to GitHub to 31 releases. The **statistics** package is now in maintenance mode: bugs and incompatibilities with MATLAB are fixed as they are reported, and contributions are reviewed as they come.
 
+As of 28.12.2026, landmarked by [release 2.1.5](https://github.com/gnu-octave/statistics/releases/tag/release-2.1.5), support for the Octave 11 series ends. Octave 12 brings its own `string` type and takes over `fillmissing`, `ismissing`, `makima`, `rmmissing` and `standardizeMissing` from this package. The next release will therefore require Octave 12 and come out right before it, as an exception to the 3 months mentioned above. Release 2.1.5 remains available for Octave 11, see [Install statistics](#4-install-statistics).
+
 Some parts of MATLAB's Statistics and Machine Learning Toolbox are left out by decision, as out of scope or too narrow for this package: interactive apps and other mouse-driven tools, automated model search and hyperparameter optimization (`bayesopt`, `fitcauto`, `fitrauto`), automated feature generation (`gencfeatures`, `genrfeatures`), incremental learning, Hamiltonian Monte Carlo sampling, and the `gather` and `update` methods for tall arrays and code generation. Bootstrap sampling and confidence intervals (`bootstrp`, `bootci`) are provided by the [`statistics-resampling`](https://github.com/gnu-octave/statistics-resampling) package. Other functions still missing, such as those for design of experiments and statistical process control, are open to [contributions](#6-contribute).
 
 ## 3. Documentation
@@ -53,7 +55,13 @@ To install the latest release, you need Octave (>=11.1.0) installed on your syst
 
   `pkg install statistics`
 
-You can automatically download and install the latest development version of the **statistics** package found [here](https://github.com/gnu-octave/statistics/archive/refs/heads/main.zip) by typing:
+**Octave 11 users:** version 2.1.5 is the last release that supports the Octave 11 series. The next release will require Octave 12, and `pkg install statistics` always takes the newest release. Once that one is out, install 2.1.5 on Octave 11, together with version 1.6.4 of the `datatypes` package that it depends on, by typing:
+
+  `pkg install "https://github.com/pr0m1th3as/datatypes/releases/download/release-1.6.4/datatypes-1.6.4.tar.gz"`
+
+  `pkg install "https://github.com/gnu-octave/statistics/releases/download/release-2.1.5/statistics-2.1.5.tar.gz"`
+
+**Development version:** the `main` branch is being changed to work with the new `string` type that is going into core Octave, and without the functions that core Octave has taken over from this package. Until Octave 12 is released, it may not install, load or work properly, on any version of Octave. Please use the latest release instead. To test the development version anyway, type:
 
   `pkg install "https://github.com/gnu-octave/statistics/archive/refs/heads/main.zip"`
 
