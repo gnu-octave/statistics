@@ -46,7 +46,8 @@
 ## Given an input matrix (2-D array) @var{A}, @code{@var{R} = rmmissing
 ## (@var{A}, @var{dim})} further specifies whether rows or columns containing
 ## missing data are removed from the output @var{R} based on the value of
-## @var{dim}, which must be either 1 or 0.
+## @var{dim}, which must be either 1 or 2.  A vector is then treated as a matrix
+## with one row or one column.
 ##
 ## @itemize
 ## @item
@@ -112,17 +113,16 @@ function [R, TF] = rmmissing (A, varargin)
 
   ## Check for DIM
   if (isempty (args))
-    dim = 2;
+    ## A vector loses elements, a matrix loses rows
+    if (isrow (A) && ! isscalar (A))
+      dim = 2;
+    else
+      dim = 1;
+    endif
   elseif (isscalar (args))
     dim = args{1};
     if (! (isscalar (dim) && (dim == 1 || dim == 2)))
       error ("rmmissing: specified DIM must be either 1 or 2.");
-    endif
-    ## Swap DIM to operate orthogonal to specified DIM
-    if (dim == 1)
-      dim = 2;
-    else
-      dim = 1;
     endif
   else
     error ("rmmissing: too many input arguments.");
@@ -136,21 +136,12 @@ function [R, TF] = rmmissing (A, varargin)
   endif
 
   ## Remove missing values
-  if (isvector (A))
-    TF = TF >= MinNumMissing;
-    R = A(! TF);
+  if (dim == 1)
+    TF = sum (TF, 2) >= MinNumMissing;
+    R = A(! TF, :);
   else
-    ## matrix: ismissing returns an array, so it must be converted
-    ## to a row or column vector according to the "dim" of choice
-    TF = sum (TF, dim) >= MinNumMissing;
-
-    if (dim == 2)
-      ## remove the rows
-      R = A((TF == 0), :);
-    else
-      ## remove the columns
-      R = A(:, (TF == 0));
-    endif
+    TF = sum (TF, 1) >= MinNumMissing;
+    R = A(:, ! TF);
   endif
 
 endfunction
@@ -167,6 +158,16 @@ endfunction
 %!assert_equal (rmmissing ([1, NaN, 3], 'MinNumMissing', 2), [1, NaN, 3])
 %!assert_equal (rmmissing ([1, NaN; 3, 4], 'MinNumMissing', 0), zeros (0, 2))
 %!assert_equal (rmmissing ([1, NaN; 3, 4], 2, 'MinNumMissing', 0), zeros (2, 0))
+
+## An explicit DIM treats a vector as a matrix.  Values from MATLAB R2024a.
+%!assert_equal (rmmissing ([1, NaN, 3], 1), zeros (0, 3))
+%!assert_equal (rmmissing ([1, NaN, 3], 2), [1, 3])
+%!assert_equal (rmmissing ([1; NaN; 3], 1), [1; 3])
+%!assert_equal (rmmissing ([1; NaN; 3], 2), zeros (3, 0))
+%!test
+%! [R, TF] = rmmissing ([1, NaN, 3], 1);
+%! assert_equal (R, zeros (0, 3));
+%! assert_equal (TF, true);
 
 ## Test second output
 %!test
