@@ -1171,7 +1171,7 @@
   <a href="fitcsvm.html">fitcsvm</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Anomaly_Detection/ocsvm.m">ocsvm</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/54a4da8/inst/Anomaly_Detection/ocsvm.m">ocsvm</a>
 </p>
 </div>
         <div class="card rounded my-4">
@@ -1193,25 +1193,12 @@
                 <pre style="overflow-x: auto; white-space: pre; padding: 0.6rem 0.8rem; margin: 0.3rem 0; border: 1px solid #cfe0e6; border-left: 4px solid #4a90a4; border-radius: 4px; background-color: #eef5f8;"> rng (42);
  X = [randn(200,2); 5 + randn(10,2)];
  [Mdl, tf, scores] = ocsvm (X, "KernelScale", 2, ...
-                            "ContaminationFraction", 0.05);</pre>
+                            "ContaminationFraction", 0.05);
+ gscatter (X(:,1), X(:,2), tf);
+ title ("ocsvm: inliers vs. flagged anomalies");</pre>
                 <div class="text-center">
                   <img src="assets/ocsvm-101.png" class="rounded img-thumbnail" width= "70%" alt="plotted figure">
                 </div><p></p>
-                <pre style="overflow-x: auto; white-space: pre; padding: 0.6rem 0.8rem; margin: 0.3rem 0; border: 1px solid #cfe0e6; border-left: 4px solid #4a90a4; border-radius: 4px; background-color: #eef5f8;"> gscatter (X(:,1), X(:,2), tf);</pre>
-                <pre style="overflow-x: auto; white-space: pre; padding: 0.6rem 0.8rem; margin: 0.3rem 0 0.8rem 0; border: 1px solid #e2e2e2; border-left: 4px solid #b7b7b7; border-radius: 4px; background-color: #fafafa;">error: Invalid call to legend.  Correct usage is:
-
- -- legend ()
- -- legend COMMAND
- -- legend (STR1, STR2, ...)
- -- legend (CHARMAT)
- -- legend ({CELLSTR})
- -- legend (..., PROPERTY, VALUE, ...)
- -- legend (HOBJS, ...)
- -- legend ("COMMAND")
- -- legend (HAX, ...)
- -- legend (HLEG, ...)
- -- HLEG = legend (...)</pre>
-                <pre style="overflow-x: auto; white-space: pre; padding: 0.6rem 0.8rem; margin: 0.3rem 0; border: 1px solid #cfe0e6; border-left: 4px solid #4a90a4; border-radius: 4px; background-color: #eef5f8;"> title ("ocsvm: inliers vs. flagged anomalies");</pre>
 
             </div>
           </div>

@@ -1133,7 +1133,8 @@
 <p> Given an input matrix (2-D array) <var>A</var>, <code><var>R</var> = rmmissing
  (<var>A</var>, <var>dim</var>)</code> further specifies whether rows or columns containing
  missing data are removed from the output <var>R</var> based on the value of
- <var>dim</var>, which must be either 1 or 0.
+ <var>dim</var>, which must be either 1 or 2.  A vector is then treated as a matrix
+ with one row or one column.
 </p>
 <ul>
 <li>
@@ -1171,7 +1172,7 @@
   <a href="standardizeMissing.html">standardizeMissing</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Data_Manipulation/rmmissing.m">rmmissing</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/54a4da8/inst/Data_Manipulation/rmmissing.m">rmmissing</a>
 </p>
 </div>
 

@@ -1115,12 +1115,12 @@
  each other have close values of it.  <var>idx</var> is a row vector of column
  indices, from the most important feature to the least; features of equal
  score keep their order.  <var>X</var> is a real matrix of type double or single,
- and a row holding a NaN value is left out.
+ and a row holding a NaN value is left out; at least one row must remain.
 </p>
 <p> <code>[<var>idx</var>, <var>scores</var>] = fsulaplacian (&hellip;)</code> also returns the
- score of each feature, a row vector in the order of the columns, so that
- <code><var>scores</var>(<var>idx</var>)</code> is in decreasing order.  A larger score marks
- a more important feature.  A constant feature scores 0.
+ score of each feature, a row vector of the type of <var>X</var> in the order of
+ the columns, so that <code><var>scores</var>(<var>idx</var>)</code> is in decreasing order.
+ A larger score marks a more important feature.  A constant feature scores 0.
 </p>
 <p> The observations are the nodes of a similarity graph.  Each is joined to
  its <var>k</var> nearest neighbors, and to every other observation as near as
@@ -1192,7 +1192,7 @@
   <a href="spectralcluster.html">spectralcluster</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Machine_Learning/fsulaplacian.m">fsulaplacian</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/54a4da8/inst/Machine_Learning/fsulaplacian.m">fsulaplacian</a>
 </p>
 </div>
 

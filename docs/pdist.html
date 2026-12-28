@@ -1172,13 +1172,17 @@
  <var>Distance</var> is <code>'seuclidean'</code>, <code>'minkowski'</code>, and
  <code>'mahalanobis'</code>.
 </p>
+<p> For the named metrics, <var>D</var> is single when <var>X</var> is single and double
+ otherwise.  Integers are converted to double.  For a custom distance
+ function, <var>X</var> is passed on as it is.
+</p>
 <p> <strong>See also: </strong>
   <a href="pdist2.html">pdist2</a>, 
   <a href="squareform.html">squareform</a>, 
   <a href="linkage.html">linkage</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Nearest_Neighbors/pdist.m">pdist</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/54a4da8/inst/Nearest_Neighbors/pdist.m">pdist</a>
 </p>
 </div>
 

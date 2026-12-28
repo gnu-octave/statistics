@@ -1106,6 +1106,7 @@
 <p class="h5 fs"><code>statistics: <b>gscatter</b> (<var>x</var>, <var>y</var>, <var>g</var>)</code></p>
 <p class="h5 fs"><code>statistics: <b>gscatter</b> (<var>x</var>, <var>y</var>, <var>g</var>, <var>clr</var>, <var>sym</var>, <var>siz</var>)</code></p>
 <p class="h5 fs"><code>statistics: <b>gscatter</b> (&hellip;, <var>doleg</var>, <var>xnam</var>, <var>ynam</var>)</code></p>
+<p class="h5 fs"><code>statistics: <b>gscatter</b> (<var>ax</var>, &hellip;)</code></p>
 <p class="h5 fs fs-last"><code>statistics: <var>h</var> = <b>gscatter</b> (&hellip;)</code></p>
 <p> Draw a scatter plot with grouped data.
 </p>
@@ -1142,6 +1143,9 @@
  is a character array, the name for the y axis.
 </li></ul>
 
+<p> <code>gscatter (<var>ax</var>, &hellip;)</code> plots into the axes <var>ax</var> instead of
+ the current axes.
+</p>
 <p> Output <var>h</var> is an array of graphics handles to the <code>line</code> object of
  each group.
 </p>
@@ -1149,7 +1153,7 @@
 scatter
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Plotting/gscatter.m">gscatter</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/54a4da8/inst/Plotting/gscatter.m">gscatter</a>
 </p>
 </div>
         <div class="card rounded my-4">

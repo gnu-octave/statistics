@@ -1141,7 +1141,7 @@
   <a href="boxplot.html">boxplot</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Plotting/+stats/+chart/BoxChart.m">stats.chart.BoxChart</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/54a4da8/inst/Plotting/+stats/+chart/BoxChart.m">stats.chart.BoxChart</a>
 </p>
 </div>
         <p class="lead my-3">The <code>stats.chart.BoxChart</code> class contains the following properties:</p>
@@ -1901,8 +1901,8 @@ Create a <code>stats.chart.BoxChart</code> object.
 <p class="h5 fs fs-last"><code>stats.chart.BoxChart: <var>obj</var> = <b>stats.chart.BoxChart</b> (<var>hax</var>, <var>spec</var>, <var>args</var>)</code></p>
 <p> </p>
 <p> <var>hax</var> is the axes to draw into, or empty for the current axes,
- which is resolved only once every value has been accepted.  <var>spec</var>
- is a structure carrying
+ which is resolved only once every value has been accepted, and cleared
+ unless hold is on.  <var>spec</var> is a structure carrying
  the data as <code>boxchart</code> resolved it, with the fields
  <code>XData</code>, <code>YData</code>, <code>SourceTable</code>, <code>XVariable</code>,
  <code>YVariable</code> and <code>XDataMode</code>, and <var>args</var> the

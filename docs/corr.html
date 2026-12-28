@@ -1180,7 +1180,9 @@
  coefficient <code>NaN</code>, while the rank coefficients order it like any other
  value.
 </p>
-<p> Two deviations from MATLAB.  A character array is refused, where MATLAB
+<p> Three deviations from MATLAB.  A constant column always gives <code>NaN</code>,
+ where MATLAB may give zero, depending on how the mean of the column rounds.
+ A character array is refused, where MATLAB
  correlates the character codes; its acceptance there is incidental,
  correlation having no meaning for text.  An array of more than two
  dimensions is refused, where MATLAB refuses most of them from inside a
@@ -1208,7 +1210,7 @@ kendall,
 spearman
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Descriptive_Statistics/corr.m">corr</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/54a4da8/inst/Descriptive_Statistics/corr.m">corr</a>
 </p>
 </div>
         <div class="card rounded my-4">

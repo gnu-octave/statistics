@@ -1154,10 +1154,10 @@
 </p>
 <p> Example:
 </p>
-<table><tr><td>&nbsp;</td><td><pre class="example"> title (&quot;Grade 3 heights&quot;);
- axis ([0,3]);
+<table><tr><td>&nbsp;</td><td><pre class="example"> h = violin ({randn(100,1)*5+140, randn(130,1)*8+135}, &quot;Nbins&quot;, 10);
+ title (&quot;Grade 3 heights&quot;);
+ xlim ([0, 3]);
  set (gca, &quot;xtick&quot;, 1:2, &quot;xticklabel&quot;, {&quot;girls&quot;; &quot;boys&quot;});
- h = violin ({randn(100,1)*5+140, randn(130,1)*8+135}, &quot;Nbins&quot;, 10);
  set (h.violin, &quot;linewidth&quot;, 2)
 </pre></td></tr></table>
 
@@ -1166,7 +1166,7 @@
 hist
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Plotting/violin.m">violin</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/54a4da8/inst/Plotting/violin.m">violin</a>
 </p>
 </div>
         <div class="card rounded my-4">
@@ -1223,14 +1223,14 @@ hist
  clf
  data = {randn(100,1)*5+140, randn(130,1)*8+135};
  subplot (1,2,1)
+ violin (data, 'Nbins', 10);
  title ('Grade 3 heights - vertical');
  set (gca, 'xtick', 1:2, 'xticklabel', {'girls'; 'boys'});
- violin (data, 'Nbins', 10);
  axis tight
  subplot (1,2,2)
+ violin (data, 'horizontal', 'Nbins', 10);
  title ('Grade 3 heights - horizontal');
  set (gca, 'ytick', 1:2, 'yticklabel', {'girls'; 'boys'});
- violin (data, 'horizontal', 'Nbins', 10);
  axis tight</pre>
                 <div class="text-center">
                   <img src="assets/violin-201.png" class="rounded img-thumbnail" width= "70%" alt="plotted figure">

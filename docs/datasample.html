@@ -1110,14 +1110,13 @@
 <p> Randomly sample data.
 </p>
 <div class="ms-5">
-<p> Return <var>k</var> observations randomly sampled from <var>data</var>.  <var>data</var> can
- be a vector or a matrix of any data.  When <var>data</var> is a matrix or a
- n-dimensional array, the samples are the subarrays of size n - 1, taken along
- the dimension <var>dim</var>. The default value for <var>dim</var> is 1, that is the
- row vectors when sampling a matrix.
+<p> Return <var>k</var> observations randomly sampled along dimension <var>dim</var> of
+ <var>data</var>.  By default, sample along the first dimension whose size is not
+ 1, or dimension 1 for scalar data.  An explicit dimension beyond those of
+ <var>data</var> is treated as a singleton dimension.
 </p>
-<p> Output <var>y</var> is the returned sampled data. Optional output <var>idcs</var> is
- the vector of the indices to build <var>y</var> from <var>data</var>.
+<p> Output <var>y</var> is the returned sampled data.  Optional output <var>idcs</var> is
+ the row vector of the indices to build <var>y</var> from <var>data</var>.
 </p>
 <p> Additional options are set through pairs of parameter name and value.
  Available parameters are:
@@ -1142,7 +1141,7 @@ randperm,
   <a href="randsample.html">randsample</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Data_Manipulation/datasample.m">datasample</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/54a4da8/inst/Data_Manipulation/datasample.m">datasample</a>
 </p>
 </div>
 

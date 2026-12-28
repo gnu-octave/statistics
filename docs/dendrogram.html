@@ -1164,7 +1164,7 @@
   <a href="pdist.html">pdist</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Plotting/dendrogram.m">dendrogram</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/54a4da8/inst/Plotting/dendrogram.m">dendrogram</a>
 </p>
 </div>
         <div class="card rounded my-4">
@@ -1246,11 +1246,11 @@
  D = pdist (X);
  y = linkage (D, 'average');
  subplot (2, 1, 1);
- title ('original tree');
  dendrogram (y, 0);
+ title ('original tree');
  subplot (2, 1, 2);
- title ('collapsed tree');
  [~, t] = dendrogram (y, 20);
+ title ('collapsed tree');
  find (t == 5)</pre>
                 <pre style="overflow-x: auto; white-space: pre; padding: 0.6rem 0.8rem; margin: 0.3rem 0 0.8rem 0; border: 1px solid #e2e2e2; border-left: 4px solid #b7b7b7; border-radius: 4px; background-color: #fafafa;">ans =
 
@@ -1285,11 +1285,11 @@
  y = linkage (D, 'average');
  order = optimalleaforder (y, D);
  subplot (2, 1, 1);
- title ('original leaf order');
  dendrogram (y);
+ title ('original leaf order');
  subplot (2, 1, 2);
- title ('optimal leaf order');
- dendrogram (y, 'Reorder', order);</pre>
+ dendrogram (y, 'Reorder', order);
+ title ('optimal leaf order');</pre>
                 <div class="text-center">
                   <img src="assets/dendrogram-401.png" class="rounded img-thumbnail" width= "70%" alt="plotted figure">
                 </div><p></p>

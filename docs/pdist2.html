@@ -1159,12 +1159,13 @@
 <tr><td width="23%"><code>'spearman'</code></td><td width="65%">One minus the sample Spearman&rsquo;s rank
  correlation between observations (treated as sequences of values).</td></tr>
 <tr><td width="23%"><var>@distfun</var></td><td width="65%">Custom distance function handle.  A distance
- function of the form <code>function <var>D2</var> = distfun (<var>XI</var>, <var>YI</var>)</code>,
- where <var>XI</var> is a <em class="math">1&times;P</em> vector containing a single observation in
- <em class="math">P</em>-dimensional space, <var>YI</var> is an <em class="math">N&times;P</em> matrix containing an
+ function of the form <code>function <var>D2</var> = distfun (<var>ZI</var>, <var>ZJ</var>)</code>,
+ where <var>ZI</var> is a <em class="math">1&times;P</em> vector containing a single observation in
+ <em class="math">P</em>-dimensional space, <var>ZJ</var> is an <em class="math">N&times;P</em> matrix containing an
  arbitrary number of observations in the same <em class="math">P</em>-dimensional space, and
  <var>D2</var> is an <em class="math">N&times;1</em> vector of distances, where <code><var>D2</var>(k)</code> is
- the distance between observations <var>XI</var> and <code><var>YI</var>(k,:)</code>.</td></tr>
+ the distance between observations <var>ZI</var> and <code><var>ZJ</var>(k,:)</code>.  It is
+ called for each row of <var>Y</var> as <var>ZI</var>, with all of <var>X</var> as <var>ZJ</var>.</td></tr>
 </table>
 </div>
 
@@ -1192,11 +1193,17 @@
  pairwise distances in descending order.
 </li></ul>
 
+<p> In either order, <code>NaN</code> distances come last.
+</p>
 <p> <code>[<var>D</var>, <var>I</var>] = pdist2 (&hellip;, <var>Name</var>, <var>Value</var>)</code> also
  returns the matrix <var>I</var>, which contains the indices of the observations in
  <var>X</var> corresponding to the distances in <var>D</var>.  You must specify either
  <code>'Smallest'</code> or <code>'Largest'</code> as an optional <var>Name</var>-<var>Value</var>
  pair argument to compute the second output argument.
+</p>
+<p> For the named metrics, <var>D</var> is single when <var>X</var> or <var>Y</var> is single
+ and double otherwise.  Integers are converted to double.  For a custom
+ distance function, <var>X</var> and <var>Y</var> are passed on as they are.
 </p>
 <p> <strong>See also: </strong>
   <a href="pdist.html">pdist</a>, 
@@ -1204,7 +1211,7 @@
   <a href="rangesearch.html">rangesearch</a>
 </p>
 <p><strong>Source Code: </strong>
-  <a href="https://github.com/gnu-octave/statistics/blob/e442402/inst/Nearest_Neighbors/pdist2.m">pdist2</a>
+  <a href="https://github.com/gnu-octave/statistics/blob/54a4da8/inst/Nearest_Neighbors/pdist2.m">pdist2</a>
 </p>
 </div>
 
