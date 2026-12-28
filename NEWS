@@ -539,3 +539,119 @@
     a group with fewer than two valid values gives NaN for h and pval in
     every tail, where it gave p = 0 or p = 1; a scalar x no longer fails
     (#549).
+
+ Summary of important user-visible changes for statistics 2.1.5:
+-------------------------------------------------------------------
+
+ Backwards incompatible improvements:
+ ====================================
+
+ ** datasample:
+    an explicit DIM is followed for vectors too, as in MATLAB:
+    datasample ([11 22 33], 2, 1) returns two copies of the row, where it
+    returned two of its elements.  Without DIM, the first dimension that is
+    not 1 is sampled, also in arrays of more than two dimensions.  The
+    indices in the second output are always a row (#556).
+
+ ** pdist2, knnsearch, rangesearch, ExhaustiveSearcher:
+    a custom distance function receives one row of Y and all of X, as in
+    MATLAB, where it received one row of X and all of Y.  Only an asymmetric
+    distance changes value, but the function must accept several rows in its
+    second argument.  Searches are much faster when X has many rows.
+
+ ** rmmissing:
+    an explicit DIM is followed for vectors too, as in MATLAB:
+    rmmissing ([1 NaN 3], 1) removes the row, where it returned [1 3].
+
+ Bug fixes:
+ ==========
+
+ ** bar3, bar3h:
+    a new call replaces the previous plot unless hold is on, where it was
+    drawn on top of it; limits and ticks cover both plots when hold is on.
+    Colors given as a cellstr work as documented, and a wrong number of
+    colors raises a proper error.
+
+ ** boxchart, dendrogram, gscatter, manovacluster, violin:
+    a new call replaces the previous plot unless hold is on, where it was
+    drawn on top of it; set titles and labels after the call, not before.
+
+ ** corr:
+    p-values are returned for perfectly correlated columns, where rounding
+    could raise a betainc error; a constant column always gives NaN, where
+    it could give 0; p-values for complex input raise a proper error.
+
+ ** datasample:
+    tables with a single row or column can be sampled (#556); 'Weights' of an
+    integer type give each element its own probability, where they were
+    rounded and could draw the same element every time.
+
+ ** dendrogram:
+    an invalid 'Orientation' raises a proper error.
+
+ ** ecdf:
+    options work after an axes, as documented, where they raised an error;
+    the title goes to the given axes; 'Function' is taken in any letter case;
+    a Y that is complex or not a vector, an 'Alpha' of NaN and a name without
+    a value raise an error, where they were let through with some options.
+
+ ** fillmissing:
+    'linear' and 'nearest' fill matrices with gaps at the start or end of
+    more than one column, where they raised an error; 'MaxGap' works on
+    matrices with end gaps and along a dimension of length 1; end gaps are
+    no longer extrapolated from a gap that 'MaxGap' left unfilled.
+    'movmean' skips a NaN that 'MissingLocations' does not mark, and an Inf
+    outside of the window, where both could give NaN; with 'movmean' and
+    'movmedian', a marked value with nothing in its window becomes NaN, and
+    the second output of 'movmedian' marks the right columns, all as in
+    MATLAB.  Complex 'SamplePoints' and 'MaxGap' raise an error.
+
+ ** fishertest, kstest, kstest2, ranksum:
+    'tail', and 'method' in ranksum, are taken in any letter case, where a
+    capital letter raised an internal error (#558).
+
+ ** fsulaplacian:
+    single X gives single scores, as in MATLAB, and large values no longer
+    give NaN; an X with a NaN in every row raises an error, where every score
+    was 0 (#557).
+
+ ** geomean, harmmean, isoutlier, trimmean:
+    an invalid DIM, and an invalid FLAG in trimmean, raise a proper error
+    (#551, #552); trimmean takes a string scalar for FLAG.
+
+ ** gscatter:
+    an axes given as first argument works, where it raised an error; hold
+    stays on where it was on, and the legend names only the groups of the
+    call.
+
+ ** knnsearch, rangesearch:
+    'Mahalanobis' given with 'Cov' is taken in any letter case, where a
+    capital letter raised an error.
+
+ ** pdist, pdist2:
+    'fasteuclidean' and 'fastsquaredeuclidean' work in pdist, where they
+    raised an error, and give NaN for rows with NaN in pdist2, where they
+    gave 0 (#553); integer input is computed in double, where it gave wrong
+    distances, also in linkage; single input or a custom distance function
+    that returns single gives a single result.
+
+ ** pdist2:
+    'Largest' puts NaN distances last, as in MATLAB, where they hid the
+    largest ones; an empty X or Y gives an empty result with 'spearman' or a
+    custom distance function, where it raised an error (#554).
+
+ ** Help texts:
+    call forms that did not match the function are corrected in trirnd
+    (#550), betafit, betalike, gevfit, hnfit, mvncdf, mvtcdf, nakafit,
+    ncfrnd, nctrnd, pdist, wbllike and ztest.
+
+ Improvements:
+ =============
+
+ ** corr:
+    Pearson coefficients and their p-values are much faster for many columns,
+    unless 'Rows' is 'pairwise'.
+
+ ** datasample:
+    weighted sampling with replacement is much faster on large data, with the
+    same draws for a given seed (#555).
