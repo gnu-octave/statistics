@@ -94,6 +94,12 @@ function p = bisacdf (x, beta, gamma, uflag)
                 | ! (gamma > 0) | ! (gamma < Inf);
   p(k) = NaN;
 
+  ## Force 1 for upper flag and X <= 0
+  if (uflag)
+    k0 = (x <= 0) & (beta > 0) & (beta < Inf) & (gamma > 0) & (gamma < Inf);
+    p(k0) = 1;
+  endif
+
   ## Find valid values in parameters and data
   k = (x > 0) & (x <= Inf) & (beta > 0) & (beta < Inf) ...
                            & (gamma > 0) & (gamma < Inf);
@@ -162,6 +168,8 @@ endfunction
 %!assert_equal (bisacdf (x, 1, [1, 1, NaN, 1, 1]), [y(1:2), NaN, y(4:5)], eps)
 %!assert_equal (bisacdf (x, [1, 1, NaN, 1, 1], 1), [y(1:2), NaN, y(4:5)], eps)
 %!assert_equal (bisacdf ([x, NaN], 1, 1), [y, NaN], eps)
+%!assert_equal (bisacdf ([-Inf, x], 1, 1, 'upper'), [1, 1 - y], eps)
+%!assert_equal (bisacdf ([-Inf, x], ones (1,6), 1, 'upper'), [1, 1 - y], eps)
 
 ## Test class of input preserved
 %!assert_equal (bisacdf (single ([x, NaN]), 1, 1), single ([y, NaN]), eps ('single'))

@@ -102,6 +102,8 @@ function p = nakacdf (x, mu, omega, uflag)
   ## Compute Nakagami CDF
   if (uflag)
     p(k2) = 0;
+    k0 = (x <= 0) & (mu >= 0.5) & (mu < Inf) & (omega > 0) & (omega < Inf);
+    p(k0) = 1;
     left = mu .* ones (size (x));
     right = (mu ./ omega) .* x .^ 2;
     p(k) = gammainc (right(k), left(k), 'upper');
@@ -144,6 +146,8 @@ endfunction
 %!assert_equal (nakacdf (x, [1, 1, NaN, 1, 1], 1), [y(1:2), NaN, y(4:5)])
 %!assert_equal (nakacdf (x, 1, [1, 1, NaN, 1, 1]), [y(1:2), NaN, y(4:5)])
 %!assert_equal (nakacdf ([x, NaN], 1, 1), [y, NaN], eps)
+%!assert_equal (nakacdf ([-Inf, x], 1, 1, 'upper'), [1, 1 - y], eps)
+%!assert_equal (nakacdf ([-Inf, x], ones (1,6), 1, 'upper'), [1, 1 - y], eps)
 
 ## Test class of input preserved
 %!assert_equal (nakacdf (single ([x, NaN]), 1, 1), single ([y, NaN]), eps ('single'))

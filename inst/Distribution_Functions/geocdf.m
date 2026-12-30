@@ -110,6 +110,13 @@ function p = geocdf (x, ps, uflag)
     uflag = false;
   endif
 
+  ## Return 1 for X < 0 and 0 for X = Inf with the upper flag
+  if (uflag)
+    k = (ps >= 0) & (ps <= 1);
+    p((x < 0) & k) = 1;
+    p((x == Inf) & k) = 0;
+  endif
+
   ## Get valid instances
   k = (x >= 0) & (x < Inf) & (x == fix (x)) & (ps > 0) & (ps <= 1);
 
@@ -162,6 +169,8 @@ endfunction
 %!assert_equal (geocdf (x, 0.5), p)
 %!assert_equal (geocdf (x, 0.5*[-1 NaN 4 1]), [NaN NaN NaN p(4)])
 %!assert_equal (geocdf ([x(1:2) NaN x(4)], 0.5), [p(1:2) NaN p(4)])
+%!assert_equal (geocdf ([-Inf, x], 0.5, 'upper'), [1, 1 - p])
+%!assert_equal (geocdf ([-Inf, x], 0.5 * ones (1,5), 'upper'), [1, 1 - p])
 
 ## Test class of input preserved
 %!assert_equal (geocdf ([x, NaN], 0.5), [p, NaN])
