@@ -890,6 +890,11 @@ endfunction
 %!assert_equal (std (t), 0.4989, 1e-4);
 %!assert_equal (var (pd), 1.6667, 1e-4);
 %!assert_equal (var (t), 0.2489, 1e-4);
+%!test
+%! ## The variance scales with the square of SIGMA
+%! pd2 = prob.tLocationScaleDistribution (1, 2, 5);
+%! assert_equal (var (pd2), 20 / 3, 4 * eps);
+%! assert_equal (std (pd2), sqrt (20 / 3), 4 * eps);
 
 %!test
 %! ## The profile over the first free parameter: 21 grid values, one row of
