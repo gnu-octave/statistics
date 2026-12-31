@@ -887,6 +887,11 @@ endfunction
 %!assert_equal (std (t), 0.5674, 1e-4);
 %!assert_equal (var (pd), Inf);
 %!assert_equal (var (t), 0.3220, 1e-4);
+%!test
+%! ## A scale other than 1 on a vector of values
+%! pd2 = prob.BurrDistribution (2, 0.5, 1.5);
+%! assert_equal (pdf (pd2, [0.5, 2]), [0.75 / 1.5 ^ 2.5, 0.375 / 2 ^ 2.5], ...
+%!               -1e-14);
 
 %!test
 %! ## The profile over the first free parameter: 21 grid values, one row of
