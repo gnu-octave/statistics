@@ -63,7 +63,7 @@ function [m, v] = tlsstat (mu, sigma, nu)
 
   ## Calculate moments
   m = zeros (size (nu)) + mu;
-  v = sigma .* (nu ./ (nu - 2));
+  v = (sigma .^ 2) .* (nu ./ (nu - 2));
 
   ## Continue argument check
   k = find (! (nu > 1) | ! (nu < Inf));
@@ -143,7 +143,7 @@ endfunction
 %!test
 %! [m, v] = tlsstat (0, 2, 3);
 %! assert_equal (m, 0);
-%! assert_equal (v, 6);
+%! assert_equal (v, 12);
 %!test
 %! [m, v] = tlsstat (2, 1, 3);
 %! assert_equal (m, 2);
@@ -151,7 +151,7 @@ endfunction
 %!test
 %! [m, v] = tlsstat (2, 2, 3);
 %! assert_equal (m, 2);
-%! assert_equal (v, 6);
+%! assert_equal (v, 12);
 %!test
 %! [m, v] = tlsstat (-2, 1, 3);
 %! assert_equal (m, -2);
@@ -159,4 +159,12 @@ endfunction
 %!test
 %! [m, v] = tlsstat (-2, 2, 3);
 %! assert_equal (m, -2);
-%! assert_equal (v, 6);
+%! assert_equal (v, 12);
+%!test
+%! [m, v] = tlsstat (2, 0.5, 10);
+%! assert_equal (m, 2);
+%! assert_equal (v, 0.3125);
+%!test
+%! [m, v] = tlsstat ([0, 1, -3], [1, 2, 3], [3, 4, 5]);
+%! assert_equal (m, [0, 1, -3]);
+%! assert_equal (v, [3, 8, 15]);
