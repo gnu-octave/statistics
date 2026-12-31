@@ -93,6 +93,13 @@ function p = burrcdf (x, lambda, c, k, uflag)
   j = isnan (x) | ! (lambda > 0) | ! (c > 0) | ! (k > 0);
   p(j) = NaN;
 
+  ## Force 1 for upper flag and X <= 0
+  if (uflag)
+    j = (x <= 0) & (lambda > 0) & (lambda < Inf) & (c > 0) & (c < Inf) ...
+                 & (k > 0) & (k < Inf);
+    p(j) = 1;
+  endif
+
   ## Find valid values in parameters and data
   j = (x > 0) & (lambda > 0) & (lambda < Inf) & (c > 0) & (c < Inf) ...
               & (k > 0) & (k < Inf);
@@ -144,6 +151,8 @@ endfunction
 %!assert_equal (burrcdf (x, 1, [1, 1, NaN, 1, 1], 1), [y(1:2), NaN, y(4:5)], eps)
 %!assert_equal (burrcdf (x, 1, 1, [1, 1, NaN, 1, 1]), [y(1:2), NaN, y(4:5)], eps)
 %!assert_equal (burrcdf ([x, NaN], 1, 1, 1), [y, NaN], eps)
+%!assert_equal (burrcdf ([-Inf, x], 1, 1, 1, 'upper'), [1, 1 - y], eps)
+%!assert_equal (burrcdf ([-Inf, x], ones (1,6), 1, 1, 'upper'), [1, 1 - y], eps)
 
 ## Test class of input preserved
 %!assert_equal (burrcdf (single ([x, NaN]), 1, 1, 1), single ([y, NaN]), eps ('single'))

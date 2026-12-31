@@ -105,7 +105,7 @@ function p = poisscdf (x, lambda, uflag)
   k = x >= 0 & ! is_nan & isfinite (lambda);
 
   ## Return 1 for positive infinite values of X, unless "upper" is given: p = 0
-  k1 = isinf (x) & lambda > 0 & isfinite (lambda);
+  k1 = (x == Inf) & lambda > 0 & isfinite (lambda);
   if (any (k1))
     if (uflag)
       p(k1) = 0;
@@ -155,6 +155,8 @@ endfunction
 %!assert_equal (poisscdf (x, 1), y)
 %!assert_equal (poisscdf (x, [1 0 NaN 1 1]), [y(1) 1 NaN y(4:5)])
 %!assert_equal (poisscdf ([x(1:2) NaN Inf x(5)], 1), [y(1:2) NaN 1 y(5)])
+%!assert_equal (poisscdf ([-Inf, x], 1), [0, y])
+%!assert_equal (poisscdf ([-Inf, x], 1, 'upper'), [1, 1 - y], eps)
 
 ## Test class of input preserved
 %!assert_equal (poisscdf ([x, NaN], 1), [y, NaN])
