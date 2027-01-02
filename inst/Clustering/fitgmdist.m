@@ -528,7 +528,7 @@ function obj = fitgmdist (data, k, varargin)
   else
     params = nCols * (nCols+1) / 2;
   endif
-  params = params*size (Sigma, 3) + 2*rows (mu) - 1;
+  params = params*size (Sigma, 3) + numel (mu) + rows (mu) - 1;
 
   ## This works in Octave, but not in Matlab
   #obj = gmdistribution (best_params.mu, best_params.Sigma, best_params.p', extra);
@@ -626,4 +626,19 @@ endfunction
 %! assert_equal (G.mu, [5.2685393078279175, 3.1752930402569604; ...
 %!                      6.4612669859457217, 2.9305204763341486], 1e-10);
 %! assert_equal (G.NegativeLogLikelihood, 250.92335726435553, 1e-10);
+
+## AIC and BIC count every element of the means
+%!test
+%! load fisheriris
+%! options = struct ('MaxIter', 100, 'TolFun', 1e-6, 'Display', 'off');
+%! G = fitgmdist (meas, 1, 'Options', options);
+%! nll = G.NegativeLogLikelihood;
+%! assert_equal (G.AIC, 2 * nll + 2 * 14, 1e-10);
+%! assert_equal (G.BIC, 2 * nll + 14 * log (150), 1e-10);
+%! S = struct ('mu', meas([1, 51, 101],:), 'Sigma', diag (var (meas)));
+%! G = fitgmdist (meas, 3, 'Start', S, 'SharedCovariance', true, ...
+%!                'Options', options);
+%! nll = G.NegativeLogLikelihood;
+%! assert_equal (G.AIC, 2 * nll + 2 * 24, 1e-10);
+%! assert_equal (G.BIC, 2 * nll + 24 * log (150), 1e-10);
 
